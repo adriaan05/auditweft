@@ -2,6 +2,8 @@
 
 ## Unreleased · 0.1.0 development line
 
+* Enabled numbered alpha tags in the manual draft workflow. Alpha drafts are marked as pre-releases.
+
 * Added strict v1 snapshot import, aggregate collectors, 31 declarative controls, frozen rule definitions and coverage-aware comparisons.
 * Added the Harbor lab, local role keys, audit history, inventory registration, remediation revisions and technical and executive exports.
 * Added a live verification badge, a local MIT license badge and a guided comparison of three lab audits to both READMEs.

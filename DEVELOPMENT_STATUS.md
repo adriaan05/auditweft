@@ -4,6 +4,10 @@
 
 ## Publication candidate
 
+### 15 December 2026 · Alpha draft preparation after 11a1ca3
+
+The maintainer confirmed the push of 11a1ca3. The draft workflow now accepts stable and numbered alpha tags. Local Windows tests passed on Python 3.13.17 (97 tests, 93.69% backend statement coverage in the source checkout). Twelve tests exercise the Bash step with a simulated GitHub CLI. No hosted draft run, tag or release was created. Version metadata remains on the development line. Verify the new commit in Actions and follow docs/release.md before tagging.
+
 ### 15 December 2026 · Review of 424b12d
 
 * The maintainer's GitHub captures show Verify #3 and #4 succeeded on main. PR #2 changed the pinned Python image in the Dockerfile from 3.13 to 3.14 slim-bookworm. All four PR checks passed and the maintainer merged it into main. Confirm the post-merge Verify run separately.

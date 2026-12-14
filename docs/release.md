@@ -12,6 +12,8 @@ A green local test run is one input to the decision. Maintain an evidence record
 
 ## Required verification
 
+The manual draft workflow accepts stable tags such as `v0.1.0` and numbered alphas such as `v0.1.0-alpha.1`. Both require an existing tag and a successful Verify run. Alpha drafts also set the pre-release flag. Configure tag protection and the release environment separately. Before publishing, verify that GitHub shows a draft for the intended commit and marks an alpha as a pre-release.
+
 | Gate | Evidence to retain |
 |---|---|
 | Clean Windows and Linux source installations | Exact OS, Python, npm and uv versions, successful build, login, lab, a separate import and restart with the same digest |
