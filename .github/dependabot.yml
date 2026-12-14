@@ -16,3 +16,7 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # Keep aligned with requires-python in pyproject.toml. Review on runtime upgrades.
+    ignore:
+      - dependency-name: "python"
+        versions: [">= 3.15"]

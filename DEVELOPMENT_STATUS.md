@@ -4,6 +4,8 @@
 
 ## Publication candidate
 
+Docker dependency review. PR #1 proposed Python 3.15 with one failing check. The project requires Python >=3.12 and <3.15. The Docker update policy excludes Python 3.15 and later. Revisit this bound when widening interpreter support. Confirm the next hosted Dependabot run after pushing the policy. The failing job's log for this PR was not reviewed.
+
 This source snapshot starts an independent Git history. Before export, the updated source passed GitHub Actions on Ubuntu and Windows, including the supply and integration jobs. The local measurements below predate the Node, uv, ReportLab and mypy updates. The maintainer shared the GitHub Actions summary for Verify #1 on b97e218. Both quality jobs, supply and integration passed in 4m 37s overall. This run predates the new Actions restrictions. Verify them on the next push.
 
 ## Documentation update
