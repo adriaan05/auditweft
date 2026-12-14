@@ -4,6 +4,13 @@
 
 ## Publication candidate
 
+### 15 December 2026 · Review of 424b12d
+
+* The maintainer's GitHub captures show Verify #3 and #4 succeeded on main. PR #2 changed the pinned Python image in the Dockerfile from 3.13 to 3.14 slim-bookworm. All four PR checks passed and the maintainer merged it into main. Confirm the post-merge Verify run separately.
+* A clean Windows export installed with Python 3.13.17, served the UI, imported the example and Harbor lab and retained nine audits and the last digest across a restart. Both stops released the port. Eight viewer exports passed basic parsing and a sample asset ID check. Visual pagination review remains open.
+* 85 pytest tests passed on each of Python 3.13.17 and 3.14.3. Backend statement coverage was 94.48% on 3.13. Six Vitest and four Chrome journeys passed. Ruff, mypy, Bandit and the scoped secret check reported no findings. The three main commits used noreply addresses. These local runs used Windows, not the proposed Docker image.
+* Keep publication pending the field checks and disclosure route in docs/review.md. No tag or release created.
+
 Docker dependency review. PR #1 proposed Python 3.15 with one failing check. The project requires Python >=3.12 and <3.15. The Docker update policy excludes Python 3.15 and later. Revisit this bound when widening interpreter support. Confirm the next hosted Dependabot run after pushing the policy. The failing job's log for this PR was not reviewed.
 
 This source snapshot starts an independent Git history. Before export, the updated source passed GitHub Actions on Ubuntu and Windows, including the supply and integration jobs. The local measurements below predate the Node, uv, ReportLab and mypy updates. The maintainer shared the GitHub Actions summary for Verify #1 on b97e218. Both quality jobs, supply and integration passed in 4m 37s overall. This run predates the new Actions restrictions. Verify them on the next push.
