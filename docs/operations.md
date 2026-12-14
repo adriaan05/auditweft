@@ -16,7 +16,7 @@ For key rotation stop the service, move keys.json into protected offline quarant
 
 ## Docker Compose alternative
 
-The included Compose definition is pending a real Docker run. Use a maintained Docker Engine with Compose v2 and current localhost publishing protections. See [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/). Do not use host networking. Do not attach untrusted containers to the service network.
+The [integration job](../.github/workflows/checks.yml) builds the Compose image, loads the homepage and checks that an unauthenticated catalog request returns HTTP 401. Use a maintained Docker Engine with Compose v2 and current localhost publishing protections. See [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/). Do not use host networking. Do not attach untrusted containers to the service network.
 
 ```sh
 docker compose up --build -d

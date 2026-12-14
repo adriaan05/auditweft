@@ -6,7 +6,7 @@ This is a self-review of a local development build. An independent reviewer has 
 |---|---|---|
 | Block publication | Native AD, Windows and Linux source visibility and effective settings are unconfirmed. Silent directory filtering can bias aggregates. | Publish only after comparing a delegated run with independently reviewed reference values and documenting limits. |
 | Block publication | No monitored public security route or verified maintainer identity. | Require owner setup and a private reporting test. No invented contact. |
-| Block advertised deployment support | Docker, Linux installation, GitHub-hosted CI and PostgreSQL have no local runtime evidence. | Use the configured jobs and record real outcomes before advertising support. |
+| Block advertised deployment support | Hosted CI covers Ubuntu and Windows tests, Compose startup and a PostgreSQL transaction. | Complete lifecycle and recovery checks on each supported deployment before advertising support. |
 | Restrict deployment | Shared permanent role keys and unencrypted state. | Loopback, separate OS accounts and disk encryption. Require stronger identity and retention controls for shared hosting. |
 | Restrict interpretation | Scoring can rise when coverage drops or policies change. Rule weights are judgment calls. | Display measured denominator and score terms, preserve historical definitions, separate rule and coverage changes. Review correlated controls before adoption. |
 | Restrict scale | Snapshot catalog and report rendering use in-process memory. | Bounded inputs and print limit. Benchmark repeat downloads, long histories and large triage logs before expanding limits. |

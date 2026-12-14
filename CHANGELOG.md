@@ -4,6 +4,7 @@
 
 * Added strict v1 snapshot import, aggregate collectors, 31 declarative controls, frozen rule definitions and coverage-aware comparisons.
 * Added the Harbor lab, local role keys, audit history, inventory registration, remediation revisions and technical and executive exports.
+* Added a live verification badge, a local MIT license badge and a guided comparison of three lab audits to both READMEs.
 * Added English and Spanish onboarding, an extension guide, deterministic tests and CI definitions.
 * During internal review, fixed Windows database cleanup in browser tests, distinguished unknown observations, constrained request sizes and IDs, separated registration from measured inventory and improved mobile rows.
 

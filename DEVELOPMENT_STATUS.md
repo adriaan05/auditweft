@@ -1,10 +1,14 @@
 # Development log
 
-14 December 2026 · 0.1.0.dev0 · Local evaluation only. No public release, tag, remote, user metrics or submitted application.
+14 December 2026 · 0.1.0.dev0 · Private repository. No public release.
 
 ## Publication candidate
 
-This source snapshot starts an independent Git history. Before export, the updated source passed GitHub Actions on Ubuntu and Windows, including the supply and integration jobs. The local measurements below predate the Node, uv, ReportLab and mypy updates. Repeat the workflow in the destination repository and verify its access controls separately.
+This source snapshot starts an independent Git history. Before export, the updated source passed GitHub Actions on Ubuntu and Windows, including the supply and integration jobs. The local measurements below predate the Node, uv, ReportLab and mypy updates. The maintainer shared the GitHub Actions summary for Verify #1 on b97e218. Both quality jobs, supply and integration passed in 4m 37s overall. This run predates the new Actions restrictions. Verify them on the next push.
+
+## Documentation update
+
+Both READMEs link the main branch workflow and MIT license. Local API checks using disposable SQLite data reproduced the Harbor regression and resolution for AD-003, the missing LIN-010 observation and the August score and coverage. Confirm the live badge in GitHub while signed in.
 
 ## Initial local baseline
 
@@ -39,5 +43,5 @@ Use [the installer](README.md#quick-start) in a private checkout and [the contri
 ## Next session
 
 1. Reproduce the baseline from the commands in CONTRIBUTING.md. Do not initialize a public remote, tag or application. The repository has no public identity or intake address.
-2. Run the independent [release matrix](docs/release.md). Docker, PostgreSQL, native Linux and hosted Actions are configured but unexecuted locally. Confirm actual limited-permission AD and endpoint observations against operator reference values with separate authorization. No production systems were queried.
+2. Run the independent [release matrix](docs/release.md). Hosted checks leave backup, restore and deployment lifecycle tests outstanding. Confirm actual limited-permission AD and endpoint observations against operator reference values with separate authorization. No production systems were queried.
 3. Prioritize a verified private reporting channel, independent security review, backup restoration and schema versioning. Track outcomes in this file and [the roadmap](ROADMAP.md). Keep this deployment local and treat every export as sensitive.

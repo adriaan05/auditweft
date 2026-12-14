@@ -2,15 +2,27 @@
 
 # Auditweft
 
-**Did the configuration improve, or did we stop measuring it?**
+[![Verify main](https://github.com/adriaan05/auditweft/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/adriaan05/auditweft/actions/workflows/checks.yml) [![MIT license](docs/images/license-mit.svg)](LICENSE)
 
-Auditweft turns authorized Active Directory, Windows and Linux snapshots into local, explainable security reviews. See the value behind a finding, check the exact rule that ran and compare it with a later measurement. A missing observation cannot close a finding.
+**Audit Active Directory, Windows and Linux locally.** Import a JSON snapshot, trace each finding to the observed value and rule, then compare audits without giving the application domain credentials.
 
-[Español](README.es.md) · [Try the lab](#try-the-lab) · [Evidence contract](docs/evidence.md) · [Write a rule](docs/rules.md) · [Verification record](DEVELOPMENT_STATUS.md)
+[Español](README.es.md) · [Quick start](#quick-start) · [Try the lab](#try-the-lab) · [Write a rule](docs/rules.md) · [Verification record](DEVELOPMENT_STATUS.md)
 
-**Unreleased development build.** Designed for a trusted workstation. Use synthetic data first. Independent security assessment, real-environment collector validation and the full deployment matrix are still outstanding. No production assurance or compliance certification.
+**Development build.** Start with synthetic data on a trusted workstation. Independent security review and collector validation in real environments are still pending.
 
 ![Running dashboard showing eight fictional assets, eight audits and the visible Synthetic lab label](docs/images/overview.png)
+
+## Did the configuration improve, or did we stop measuring it?
+
+In the [Harbor lab](#try-the-lab), follow the account lockout check `AD-003` on `harbor.example` across three audits.
+
+| Audit | Threshold | Result | What changed |
+| --- | ---: | --- | --- |
+| June | 5 | Pass | The threshold meets the rule. |
+| July | 0 | Fail | Zero disables lockout under this policy. |
+| August | 5 | Pass | A new observation confirms the fix. |
+
+In August, `edge-01` lacks the observation needed for `LIN-010`. That check stays **Unknown**. Auditweft evaluated **81 of 82** applicable checks. Passing checks earned 280 of 334 possible weighted points, giving a score of **84/100**. Marking a task as planned leaves the score unchanged.
 
 ## Who it helps
 
@@ -25,7 +37,11 @@ An administrator can retain configuration evidence without giving a web app doma
 
 ## Quick start
 
-From an extracted source tree, use Python 3.13, [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Node.js](https://nodejs.org/) 24 LTS or 26 with npm. Internet access is needed for the initial dependency download. Use 64-bit PowerShell on Windows or a local shell on Linux. On systems with only `python3`, use that command for the first line.
+Install Python 3.13, [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Node.js](https://nodejs.org/) 24 or 26 with npm. The initial download requires internet access.
+
+1. On GitHub, select **Code → Download ZIP** and extract the archive.
+2. Open 64-bit PowerShell on Windows or a Linux shell in the folder containing `pyproject.toml`.
+3. Run each line separately. If only `python3` is available, use it on the first line. **The second command prints your administrator key.** Copy it privately before starting the service. Keep it out of screenshots and logs.
 
 ```sh
 python scripts/setup.py
@@ -33,9 +49,9 @@ uv run --no-sync python -m backend key
 uv run --no-sync python -m backend start
 ```
 
-The first command installs the locked dependencies and builds the UI. The second explicitly prints your private administrator key. Copy it in a private terminal, keep it out of logs, and open [127.0.0.1:8282](http://127.0.0.1:8282) after starting the service. Stop with Ctrl+C. Repeat only the last command to restart. The browser keeps the key in memory until reload. Use `key --viewer` for a role that can read **and export all** evidence but cannot modify it.
+Open [Auditweft on this computer](http://127.0.0.1:8282) and paste the key. Press Ctrl+C to stop the service and repeat the last command to restart. Reloading the page clears the session. A viewer key (`key --viewer`) allows reading and **exporting all** evidence.
 
-The default data directory is `.auditweft` under the working directory. Before importing sensitive records choose a private, non-synced location via `AUDITWEFT_HOME`. See [storage, rotation, Compose and PostgreSQL](docs/operations.md). Docker Compose is an alternative awaiting runtime validation here.
+Data defaults to `.auditweft` in the working directory. Before importing sensitive records, set `AUDITWEFT_HOME` to a private, non-synced directory. See [storage, rotation, Compose and PostgreSQL](docs/operations.md).
 
 ## Try the lab
 
@@ -80,6 +96,6 @@ The score is the rounded share of passed weight among evaluated controls. Critic
 
 ## Project guide
 
-[Roadmap](ROADMAP.md) · [Open work and contribution guide](CONTRIBUTING.md) · [Extension guide](docs/plugins.md) · [Security policy](SECURITY.md) · [Threat model](docs/threat-model.md) · [Governance](GOVERNANCE.md) · [Community plan](docs/launch.md) · [Codex exercises in Spanish](docs/codex.es.md)
+[Evidence contract](docs/evidence.md) · [Roadmap](ROADMAP.md) · [Open work and contribution guide](CONTRIBUTING.md) · [Extension guide](docs/plugins.md) · [Security policy](SECURITY.md) · [Threat model](docs/threat-model.md) · [Governance](GOVERNANCE.md) · [Community plan](docs/launch.md) · [Codex exercises in Spanish](docs/codex.es.md)
 
 Released source is offered under the [MIT license](LICENSE). See [third-party notices](docs/notices.md) before redistributing a build.

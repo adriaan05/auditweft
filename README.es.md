@@ -2,15 +2,27 @@
 
 # Auditweft
 
-**¿Mejoró la configuración o dejamos de medirla?**
+[![Pruebas de main](https://github.com/adriaan05/auditweft/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/adriaan05/auditweft/actions/workflows/checks.yml) [![Licencia MIT](docs/images/license-mit.svg)](LICENSE)
 
-Auditweft permite revisar en local evidencias autorizadas de Active Directory, Windows y Linux. Cada hallazgo muestra el valor observado, la regla aplicada, el impacto posible y una medida de mitigación. Si falta un dato en la auditoría siguiente, la aplicación mantiene visible esa incertidumbre.
+**Audita Active Directory, Windows y Linux en local.** Importa un archivo JSON, revisa qué valor provocó cada hallazgo y compara auditorías sin entregar credenciales del dominio a la aplicación.
 
-[English](README.md) · [Estado de las verificaciones](DEVELOPMENT_STATUS.md) · [Contrato de evidencias](docs/evidence.md) · [Guía de Codex](docs/codex.es.md)
+[English](README.md) · [Instalación](#instalación-rápida) · [Probar el laboratorio](#práctica-guiada) · [Crear una regla](docs/rules.md) · [Verificaciones](DEVELOPMENT_STATUS.md)
 
-**Versión de desarrollo sin publicar.** Pensada para una estación de confianza. Quedan pendientes la revisión de seguridad independiente, la validación de los colectores en entornos reales y parte de la matriz de despliegue. La interfaz y las reglas están en inglés.
+**Versión de desarrollo.** Empieza con datos sintéticos en un equipo de confianza. La interfaz y las reglas están en inglés. Quedan pendientes la revisión de seguridad independiente y la validación de los colectores en entornos reales.
 
 ![Panel real de Auditweft con ocho activos ficticios y ocho auditorías del laboratorio](docs/images/overview.png)
+
+## ¿Se corrigió el problema o faltan datos?
+
+En el [laboratorio Harbor](#práctica-guiada), el control de bloqueo de cuentas `AD-003` permite seguir un cambio en `harbor.example`.
+
+| Auditoría | Umbral | Resultado | Interpretación |
+| --- | ---: | --- | --- |
+| Junio | 5 | Pass | El umbral cumple la regla. |
+| Julio | 0 | Fail | El valor cero desactiva el bloqueo según esta política. |
+| Agosto | 5 | Pass | Una nueva medición confirma la corrección. |
+
+En agosto, `edge-01` carece del dato que necesita `LIN-010`. El resultado es **Unknown**. El motor evaluó **81 de 82** controles aplicables. La puntuación de **84/100** procede de los 280 puntos obtenidos sobre 334 posibles. Marcar una tarea como planificada no modifica la puntuación.
 
 ## Para quién sirve
 
@@ -20,7 +32,11 @@ El catálogo incorpora 31 reglas declarativas en tres módulos. El inventario pe
 
 ## Instalación rápida
 
-Abre una terminal en la raíz del código descomprimido. Necesitas Python 3.13, [uv](https://docs.astral.sh/uv/getting-started/installation/) y [Node.js](https://nodejs.org/) 24 LTS o 26 con npm. La primera instalación descarga paquetes. Si tu sistema solo ofrece `python3`, úsalo en la primera línea.
+Necesitas Python 3.13, [uv](https://docs.astral.sh/uv/getting-started/installation/) y [Node.js](https://nodejs.org/) 24 o 26 con npm. La instalación inicial requiere conexión a Internet.
+
+1. En GitHub, pulsa **Code → Download ZIP** y extrae el archivo.
+2. Abre PowerShell de 64 bits en Windows o una terminal en Linux en la carpeta que contiene `pyproject.toml`.
+3. Ejecuta las líneas de una en una. Si solo tienes `python3`, úsalo en la primera línea. **La segunda muestra tu clave de administración.** Cópiala en privado antes de iniciar el servicio. Evita compartir capturas de esa terminal.
 
 ```sh
 python scripts/setup.py
@@ -28,9 +44,9 @@ uv run --no-sync python -m backend key
 uv run --no-sync python -m backend start
 ```
 
-El primer comando instala y compila. El segundo muestra la clave privada de administración. Cópiala en una terminal privada, sin grabaciones. El tercero inicia el servicio. Abre [127.0.0.1:8282](http://127.0.0.1:8282) y pega la clave. Para detenerlo pulsa Ctrl+C. Para volver a arrancar basta la última línea. Al recargar se pierde la sesión del navegador. La opción `key --viewer` muestra la clave de consulta, que también permite exportar todas las evidencias.
+Abre [Auditweft en este equipo](http://127.0.0.1:8282) y pega la clave. Pulsa Ctrl+C para detener el servicio y repite la última línea para volver a iniciarlo. Al recargar la página tendrás que introducir la clave de nuevo. La clave de consulta (`key --viewer`) permite leer y **exportar todas** las evidencias.
 
-Los datos quedan en `.auditweft` dentro del directorio de trabajo. Configura `AUDITWEFT_HOME` en una carpeta privada fuera de sincronización antes de usar evidencias sensibles. Consulta la [guía de operación](docs/operations.md) para copias, rotación, Docker Compose y PostgreSQL. Queda pendiente comprobar estas dos alternativas en ejecución.
+Los datos se guardan en `.auditweft`. Antes de importar datos sensibles, configura `AUDITWEFT_HOME` en una carpeta privada sin sincronización. Consulta la [guía de operación](docs/operations.md) para copias, rotación, Docker Compose y PostgreSQL.
 
 ## Práctica guiada
 
@@ -73,4 +89,6 @@ La puntuación es el porcentaje redondeado del peso superado sobre el evaluado. 
 
 **¿Qué tamaño admite?** Cada instantánea admite hasta 100 activos y 1 MiB. Los informes técnicos HTML y PDF admiten 1.500 resultados. Para más utiliza JSON o CSV. No hay planificación de auditorías, resolución completa de grupos anidados, firma de origen o migraciones automáticas.
 
-[Hoja de ruta](ROADMAP.md) · [Cómo crear reglas](docs/rules.md) · [Extensiones](docs/plugins.md) · [Divulgación responsable](SECURITY.md) · [Modelo de amenazas](docs/threat-model.md) · [Licencia MIT](LICENSE) · [Avisos de terceros](docs/notices.md)
+## Guías del proyecto
+
+[Guía de Codex](docs/codex.es.md) · [Contrato de evidencias](docs/evidence.md) · [Hoja de ruta](ROADMAP.md) · [Cómo crear reglas](docs/rules.md) · [Extensiones](docs/plugins.md) · [Divulgación responsable](SECURITY.md) · [Modelo de amenazas](docs/threat-model.md) · [Licencia MIT](LICENSE) · [Avisos de terceros](docs/notices.md)
