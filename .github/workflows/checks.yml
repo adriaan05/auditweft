@@ -1,0 +1,119 @@
+name: Verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+          enable-cache: false
+      - run: python scripts/setup.py --dev --postgres
+      - run: uv run --no-sync ruff check backend collectors tests scripts
+      - run: uv run --no-sync ruff format --check backend collectors tests scripts
+      - run: uv run --no-sync mypy backend collectors scripts
+      - run: uv run --no-sync python -m backend.engine
+      - run: uv run --no-sync bandit -q -r backend collectors
+      - run: uv run --no-sync python -m pytest -q --cov=backend --cov-fail-under=85
+      - run: uv run --no-sync python scripts/check_docs.py
+      - run: npm --prefix frontend run check
+      - run: npm --prefix frontend test
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx --no-install playwright install --with-deps chromium
+      - run: uv run --no-sync python scripts/e2e.py
+  supply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+          enable-cache: false
+      - run: npm --prefix frontend ci --ignore-scripts --no-audit
+      - run: npm --prefix frontend audit --audit-level=moderate
+      - name: Audit locked Python dependencies
+        run: |
+          uv export --locked --extra postgres --no-emit-project --no-hashes -o /tmp/review.txt
+          uvx pip-audit@2.10.1 --no-deps --disable-pip -r /tmp/review.txt
+      - name: Check tracked files for leaked credentials
+        run: |
+          git ls-files -z -- '*.py' '*.ps1' '*.ts' '*.tsx' '*.yml' '*.md' '*.json' '*.toml' '.env*' ':!frontend/package-lock.json' | xargs -0 uvx --from 'detect-secrets==1.5.0' detect-secrets-hook --no-verify --
+      - run: |
+          uv export --locked --format cyclonedx1.5 --no-dev --extra postgres -o python.cdx.json
+          npm --prefix frontend sbom --sbom-format=cyclonedx --omit=dev > ui.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-inventories
+          path: "*.cdx.json"
+          retention-days: 7
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+          enable-cache: false
+      - run: uv sync --locked --extra postgres
+      - name: Check temporary PostgreSQL
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          docker run --detach --name aw-postgres -e POSTGRES_PASSWORD -e POSTGRES_DB=auditweft_test -p 127.0.0.1:5432:5432 postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+          trap 'docker stop aw-postgres' EXIT
+          for i in {1..30}; do
+            if docker exec aw-postgres pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          PGPASSWORD="$POSTGRES_PASSWORD" uv run --no-sync python -m scripts.postgres_smoke
+      - name: Build and verify local-only Compose service
+        run: |
+          docker compose config --quiet
+          docker compose up --build -d
+          curl --retry 8 --retry-connrefused --retry-all-errors --fail http://127.0.0.1:8282/ | grep Auditweft
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8282/api/catalog)" = 401
+      - if: always()
+        run: docker compose down

@@ -1,0 +1,476 @@
+{
+  "rules": [
+    {
+      "id": "WIN-001",
+      "version": "1.0.0",
+      "platform": "windows",
+      "category": "Network",
+      "title": "Windows firewall profile disabled",
+      "severity": "high",
+      "description": "Check Domain, Private and Public firewall profiles.",
+      "check": {
+        "fact": "firewall_all",
+        "op": "eq",
+        "value": true
+      },
+      "explanation": "One disabled profile can change filtering behavior when the network classification changes. Other endpoint controls may apply.",
+      "impact": "Unexpected inbound access may be possible on another network.",
+      "recommendation": "Review each profile in effective policy. Validate approved application exceptions before requiring all three.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "firewall_all": true
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "firewall_all": false
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "WIN-002",
+      "version": "1.0.0",
+      "platform": "windows",
+      "category": "Endpoint",
+      "title": "Defender real-time protection inactive",
+      "severity": "high",
+      "description": "Check the local Defender real-time protection flag.",
+      "check": {
+        "fact": "defender_realtime",
+        "op": "eq",
+        "value": true
+      },
+      "explanation": "Passive mode can be appropriate with another supported antivirus product.",
+      "impact": "Unmonitored file operations may receive less scrutiny.",
+      "recommendation": "Confirm the active protection provider and central policy. Restore real-time coverage if no alternative is active.",
+      "references": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-antivirus-windows"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "defender_realtime": true
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "defender_realtime": false
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "WIN-003",
+      "version": "1.0.0",
+      "platform": "windows",
+      "category": "Maintenance",
+      "title": "Latest recorded hotfix older than 45 days",
+      "severity": "medium",
+      "description": "Use hotfix inventory age as a servicing review signal.",
+      "check": {
+        "fact": "hotfix_age_days",
+        "op": "lte",
+        "value": 45
+      },
+      "explanation": "Get-HotFix exposes only a subset of updates. This check cannot prove any individual patch is missing.",
+      "impact": "Long gaps may delay fixes for known defects.",
+      "recommendation": "Reconcile the device with an approved update inventory and investigate deployment failures.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/deployment/update/"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-02"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "hotfix_age_days": 45
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "hotfix_age_days": 46
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "WIN-004",
+      "version": "1.0.0",
+      "platform": "windows",
+      "category": "Identity",
+      "title": "Built-in guest account enabled",
+      "severity": "medium",
+      "description": "Check the built-in local Guest account by RID.",
+      "check": {
+        "fact": "guest_enabled",
+        "op": "eq",
+        "value": false
+      },
+      "explanation": "Enabled does not imply remote access. Effective rights and restrictions can vary.",
+      "impact": "Shared access can reduce accountability.",
+      "recommendation": "Inspect guest logon rights and dependencies. Prefer individual identities with limited permissions.",
+      "references": [
+        "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.localaccounts/get-localuser"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-05"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "guest_enabled": false
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "guest_enabled": true
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "WIN-005",
+      "version": "1.0.0",
+      "platform": "windows",
+      "category": "Privileges",
+      "title": "Local administrator group above budget",
+      "severity": "medium",
+      "description": "Review more than four direct local Administrators members.",
+      "check": {
+        "fact": "local_admins",
+        "op": "lte",
+        "value": 4
+      },
+      "explanation": "Groups count as one direct member and can include many users. The budget is a triage choice.",
+      "impact": "Standing local privileges may exceed operational needs.",
+      "recommendation": "Review nested membership and endpoint management assignments with owners. Record justified exceptions.",
+      "references": [
+        "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.localaccounts/get-localgroupmember"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-05"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "local_admins": 4
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "local_admins": 5
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "WIN-006",
+      "version": "1.0.0",
+      "platform": "windows",
+      "category": "Services",
+      "title": "Remote Registry service running",
+      "severity": "low",
+      "description": "Compare current service state with a minimal service baseline.",
+      "check": {
+        "fact": "remote_registry",
+        "op": "eq",
+        "value": false
+      },
+      "explanation": "Some management applications require this service. Running does not imply remote reachability.",
+      "impact": "An unnecessary service increases maintenance burden.",
+      "recommendation": "Document consumers and access boundaries. Retire the dependency through controlled change management where possible.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "remote_registry": false
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "remote_registry": true
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "WIN-007",
+      "version": "1.0.0",
+      "platform": "windows",
+      "category": "File sharing",
+      "title": "Legacy SMB1 server support enabled",
+      "severity": "critical",
+      "description": "Check the SMB server protocol configuration.",
+      "check": {
+        "fact": "smb1_server",
+        "op": "eq",
+        "value": false
+      },
+      "explanation": "The server flag does not demonstrate a reachable endpoint or any successful connection.",
+      "impact": "Legacy protocol support can weaken file-sharing protections.",
+      "recommendation": "Inventory legacy clients, plan their migration and verify SMB1 server support is off after the change.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "smb1_server": false
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "smb1_server": true
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "WIN-008",
+      "version": "1.0.0",
+      "platform": "windows",
+      "category": "Remote access",
+      "title": "Remote Desktop lacks an NLA requirement",
+      "severity": "high",
+      "description": "Check the listener authentication flag when Remote Desktop is enabled.",
+      "check": {
+        "fact": "rdp_nla",
+        "op": "eq",
+        "value": true
+      },
+      "when": {
+        "fact": "rdp_enabled",
+        "op": "eq",
+        "value": true
+      },
+      "explanation": "Local listener settings can be overridden by policy. The collector does not test remote connectivity.",
+      "impact": "Sessions may reach a larger part of the service before user authentication.",
+      "recommendation": "Verify resultant policy, test client compatibility and require Network Level Authentication for approved access.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "rdp_enabled": true,
+            "rdp_nla": true
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "rdp_enabled": true,
+            "rdp_nla": false
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {
+            "rdp_enabled": true
+          },
+          "expected": "unknown"
+        },
+        {
+          "facts": {
+            "rdp_enabled": false
+          },
+          "expected": "na"
+        },
+        {
+          "facts": {
+            "rdp_nla": true
+          },
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "WIN-009",
+      "version": "1.0.0",
+      "platform": "windows",
+      "category": "Local policy",
+      "title": "User Account Control disabled",
+      "severity": "high",
+      "description": "Inspect the local EnableLUA policy value.",
+      "check": {
+        "fact": "uac",
+        "op": "eq",
+        "value": true
+      },
+      "explanation": "A pending restart can delay the effective state. This check only evaluates the policy value.",
+      "impact": "Administrative applications may run without expected approval boundaries.",
+      "recommendation": "Review application compatibility and restore the managed UAC baseline in an approved maintenance window.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/user-account-control-run-all-administrators-in-admin-approval-mode"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-05"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "uac": true
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "uac": false
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "WIN-010",
+      "version": "1.0.0",
+      "platform": "windows",
+      "category": "Storage",
+      "title": "BitLocker protection off on system drive",
+      "severity": "high",
+      "description": "Check system drive BitLocker protection status.",
+      "check": {
+        "fact": "bitlocker",
+        "op": "eq",
+        "value": true
+      },
+      "explanation": "Protection can be suspended during maintenance or another encryption product may be in use.",
+      "impact": "Lost hardware may expose locally stored information.",
+      "recommendation": "Confirm encryption and recovery escrow, then verify protection resumes after maintenance.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "bitlocker": true
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "bitlocker": false
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "WIN-011",
+      "version": "1.0.0",
+      "platform": "windows",
+      "category": "Logging",
+      "title": "Security event log below local retention budget",
+      "severity": "low",
+      "description": "Compare Security log capacity with a 64 MiB review floor.",
+      "check": {
+        "fact": "event_log_mib",
+        "op": "gte",
+        "value": 64
+      },
+      "explanation": "Capacity alone does not determine retention. Event rates and forwarding affect available history.",
+      "impact": "A short local history may limit an investigation during a forwarding outage.",
+      "recommendation": "Measure peak event volume, confirm forwarding and provision a log size that meets retention goals.",
+      "references": [
+        "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-04"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "event_log_mib": 64
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "event_log_mib": 63
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    }
+  ]
+}

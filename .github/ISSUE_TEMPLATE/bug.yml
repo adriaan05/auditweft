@@ -1,0 +1,26 @@
+name: Reproducible defect
+description: Unexpected behavior using a synthetic snapshot
+body:
+  - type: markdown
+    attributes:
+      value: "For security-sensitive behavior use SECURITY.md. Never attach real evidence or role keys."
+  - type: input
+    id: version
+    attributes:
+      label: Revision, operating system and installation method
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps starting from an empty lab
+      description: Include the example name, synthetic changes, role and control ID.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed result
+      description: Explain any differences in coverage, score or export contents.
+    validations:
+      required: true

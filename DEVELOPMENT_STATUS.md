@@ -1,0 +1,43 @@
+# Development log
+
+14 December 2026 · 0.1.0.dev0 · Local evaluation only. No public release, tag, remote, user metrics or submitted application.
+
+## Publication candidate
+
+This source snapshot starts an independent Git history. Before export, the updated source passed GitHub Actions on Ubuntu and Windows, including the supply and integration jobs. The local measurements below predate the Node, uv, ReportLab and mypy updates. Repeat the workflow in the destination repository and verify its access controls separately.
+
+## Initial local baseline
+
+Use [the installer](README.md#quick-start) in a private checkout and [the contributor commands](CONTRIBUTING.md) to reproduce checks. Source is complete for the demonstrated local workflow. See [the critical review](docs/review.md) before considering release.
+
+| Check | Local result |
+|---|---|
+| Environment | Windows 10, Python 3.13.17, uv 0.13.9, Node 26.13.1, npm 11.20.0, PowerShell 7.7 and installed Google Chrome |
+| Python | 85 passed. Backend statement coverage 94.48% (599 of 634 statements). Engine 93%. This measure excludes frontend, scripts and collectors. |
+| Policy | 31 rules, 99 executable cases. Cases also run inside pytest. The documented extension is tested without core edits. |
+| Frontend | 6 Vitest tests. Prettier, TypeScript build and client bundle passed. Vite reports two non-fatal Lucide use-client directive warnings for this browser-only build. |
+| Browser | 4 Playwright journeys on a real local service. Import, error, triage, viewer restrictions, download, lab, chart navigation, comparison filter and manual registration. Automated axe checks on sampled views, no claim of full accessibility conformance. |
+| Code and supply | Ruff, mypy, Bandit with documented exceptions, npm audit, pip-audit over locked dependencies, local file secret scan and Markdown/YAML validation. CycloneDX generated with npm and experimental uv export. No detected advisories at check time is a limited result. |
+| Clean installation | Source extracted into an empty Windows directory. README install, key generation, loopback launch, example, lab, all eight report combinations, service stop and restart, nine records and normalized digest checked. No credentials in the archive. |
+
+## Phase notes
+
+1. Discovery and architecture recorded in docs/research.md and ARCHITECTURE.md. Name conflict found and avoided. Python 3.13, Node 26 and PowerShell available on Windows. Docker command absent. Registry connectivity checked. No application existed for regression tests at this gate. No production evidence accessed.
+
+2. Core gate on Windows. 33 tests passed, 89% coverage of contracts and engine together at this gate. Ruff and mypy clean after type fixes. Ten AD rules, 30 embedded cases. PowerShell syntax parsed, no domain contacted. Real AD and delegated visibility remain unverified. Next gate covers persistence, API, reports and UI.
+
+3. Persistence, web UI and reports. 47 Python tests, 6 UI logic tests and two Chrome journeys passed, including a mobile accessibility check. Fixed inventory normalization expectation and replaced forced child termination after a Windows SQLite cleanup failure with graceful threaded shutdown. Browser paths used synthetic AD input only. Run locally with a private role key. Snapshot triage is revisioned per audit. Broader installation matrix pending.
+
+4. Windows installer gate. python scripts/setup.py --dev --postgres installed locked dependencies and built assets, 48 Python tests passed. Eight synthetic classroom snapshots, atomic duplicate protection and explicit lab labels. Docker/Compose and a native Linux runtime unavailable here. Generated files contain only synthetic observations. Next gate adds platform collectors and broader lab coverage.
+
+5. Added Windows and Linux rules and exporters. 31 rules with 99 executable cases, 78 Python tests passed. Type checking and Ruff passed. PowerShell contract tests replace OS calls with fixtures. Linux tests cover parser ambiguity and explicit authorization. Native measurements on AD, Windows and Linux remain field validation work. Bandit flagged use of subprocess in Linux, fixed absolute commands and no shell are deliberate. Security review follows.
+
+6. Hardening pass. Restricted container-only binding to the built image, bounded database identifiers and stream lengths, tested restart persistence and viewer access, separated the manual registry and improved mobile controls and reports. 81 backend tests pass before repository checks. Six frontend tests and four Chrome journeys passed, including sampled axe checks. Bandit checks with reviewed exceptions. npm audit and pip-audit on the locked runtime set reported no known advisories when checked. Both CycloneDX exports generated locally. See docs/threat-model.md for residual risk. Remaining gate is packaging, workflows, clean installation and external review.
+
+7. Prepared bilingual project entry points, contributor and agent instructions, a reproducible rule exercise, private reporting process, launch drafts and workflows. Fixed a mypy module path collision by making scripts a package. Quoted the pinned scanner dependency to prevent a false positive without excluding source. Final checks added a bounded JSON object width, safe error locations, a clean restart gate and explicit transition counts. The first restart harness did not wait for the full Windows process tree. Repeated with a closed-port assertion before starting the next instance. Both cycles passed.
+
+## Next session
+
+1. Reproduce the baseline from the commands in CONTRIBUTING.md. Do not initialize a public remote, tag or application. The repository has no public identity or intake address.
+2. Run the independent [release matrix](docs/release.md). Docker, PostgreSQL, native Linux and hosted Actions are configured but unexecuted locally. Confirm actual limited-permission AD and endpoint observations against operator reference values with separate authorization. No production systems were queried.
+3. Prioritize a verified private reporting channel, independent security review, backup restoration and schema versioning. Track outcomes in this file and [the roadmap](ROADMAP.md). Keep this deployment local and treat every export as sensitive.

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use Auditweft in research or teaching, cite the source revision you evaluated."
+title: Auditweft
+type: software
+authors:
+  - name: Auditweft contributors
+license: MIT
+keywords:
+  - security configuration
+  - evidence
+  - system administration
+  - Active Directory

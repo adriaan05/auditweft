@@ -1,0 +1,30 @@
+name: Rule proposal or correction
+description: Propose a defensible policy check or document a false positive
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Platform, version and current rule ID if applicable
+    validations:
+      required: true
+  - type: textarea
+    id: measurement
+    attributes:
+      label: Minimal observation and collection permissions
+      description: Specify units and types without sharing actual account or system data.
+    validations:
+      required: true
+  - type: textarea
+    id: cases
+    attributes:
+      label: Expected outcomes and false positives
+      description: Include pass, fail, unknown and conditional inapplicability.
+    validations:
+      required: true
+  - type: textarea
+    id: authority
+    attributes:
+      label: Official source and interpretation
+      description: Explain why this threshold fits and what exceptions may apply.
+    validations:
+      required: true

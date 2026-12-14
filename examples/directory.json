@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "scope": "training",
+  "lab": true,
+  "captured_at": "2026-03-01T10:00:00Z",
+  "assets": [
+    {
+      "id": "north.example",
+      "platform": "ad",
+      "kind": "directory",
+      "os": "Active Directory",
+      "department": "Operations",
+      "criticality": "essential",
+      "facts": {
+        "min_length": 10,
+        "lockout_threshold": 5,
+        "history_count": 12,
+        "reversible_storage": false,
+        "admin_members": 4,
+        "admin_never_expires": 0,
+        "never_expires": 2,
+        "inactive_90d": 3,
+        "no_timestamp": 0
+      }
+    }
+  ]
+}

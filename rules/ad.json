@@ -1,0 +1,414 @@
+{
+  "rules": [
+    {
+      "id": "AD-001",
+      "version": "1.0.0",
+      "platform": "ad",
+      "category": "Authentication",
+      "title": "Minimum password length below baseline",
+      "severity": "high",
+      "description": "Compare the default domain minimum with the local 14-character baseline.",
+      "check": {
+        "fact": "min_length",
+        "op": "gte",
+        "value": 14
+      },
+      "explanation": "This is a configurable review threshold. Fine-grained policies and other authentication factors can change effective protection.",
+      "impact": "Short passwords can be easier to guess.",
+      "recommendation": "Review effective policies and application limits. Pilot longer passphrases with affected teams, then check the resultant policy.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/minimum-password-length"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-03"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "min_length": 14
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "min_length": 13
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "AD-002",
+      "version": "1.0.0",
+      "platform": "ad",
+      "category": "Authentication",
+      "title": "Reversible password storage permitted",
+      "severity": "critical",
+      "description": "Review the default domain reversible encryption setting.",
+      "check": {
+        "fact": "reversible_storage",
+        "op": "eq",
+        "value": false
+      },
+      "explanation": "An enabled setting allows recoverable storage. This observation does not establish that any particular password is stored that way.",
+      "impact": "Recoverable secrets increase the cost of a directory compromise.",
+      "recommendation": "Identify legacy dependencies, plan a controlled policy change and rotate affected credentials through approved procedures.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/store-passwords-using-reversible-encryption"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-03"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "reversible_storage": false
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "reversible_storage": true
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "AD-003",
+      "version": "1.0.0",
+      "platform": "ad",
+      "category": "Authentication",
+      "title": "Account lockout threshold disabled",
+      "severity": "high",
+      "description": "Check whether the domain policy has a nonzero threshold.",
+      "check": {
+        "fact": "lockout_threshold",
+        "op": "gte",
+        "value": 1
+      },
+      "explanation": "Zero disables policy lockout. Separate smart lockout or throttling controls may exist.",
+      "impact": "Unrestricted attempts may expose weaker passwords.",
+      "recommendation": "Check compensating rate limits. Pilot a threshold and recovery path with the help desk to avoid denial of service.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/account-lockout-threshold"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-03"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "lockout_threshold": 1
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "lockout_threshold": 0
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "AD-004",
+      "version": "1.0.0",
+      "platform": "ad",
+      "category": "Identity",
+      "title": "Dormant enabled accounts need review",
+      "severity": "medium",
+      "description": "Count enabled accounts whose recorded sign-in is older than 90 days.",
+      "check": {
+        "fact": "inactive_90d",
+        "op": "eq",
+        "value": 0
+      },
+      "explanation": "Replicated logon timestamps are approximate. Accounts without a timestamp are excluded and should be checked separately.",
+      "impact": "Unused identities can retain access after a role change.",
+      "recommendation": "Have owners reconcile the count locally against HR records and scheduled jobs. Review before suspending any account.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/active-directory-accounts"
+      ],
+      "mappings": [
+        "ATT&CK T1078"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "inactive_90d": 0
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "inactive_90d": 1
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "AD-005",
+      "version": "1.0.0",
+      "platform": "ad",
+      "category": "Privileges",
+      "title": "Domain Admins membership above budget",
+      "severity": "high",
+      "description": "Compare direct Domain Admins membership with a local budget of three.",
+      "check": {
+        "fact": "admin_members",
+        "op": "lte",
+        "value": 3
+      },
+      "explanation": "This includes nested groups as one member each. The threshold is an operator choice, not a universal maximum.",
+      "impact": "Standing administrative membership can broaden the impact of mistakes.",
+      "recommendation": "Review direct and nested members with directory owners. Document emergency access and time-limit routine elevation.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/active-directory-accounts"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-05"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "admin_members": 3
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "admin_members": 4
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "AD-006",
+      "version": "1.0.0",
+      "platform": "ad",
+      "category": "Privileges",
+      "title": "Non-expiring Domain Admin passwords",
+      "severity": "high",
+      "description": "Review enabled direct user members with the non-expiring flag.",
+      "check": {
+        "fact": "admin_never_expires",
+        "op": "eq",
+        "value": 0
+      },
+      "explanation": "This flag deserves a lifecycle check. It does not disclose password age or prove that a password is weak.",
+      "impact": "An unmanaged exception can prolong exposure of a privileged credential.",
+      "recommendation": "Confirm ownership, multi-factor enforcement and managed rotation. Record justified exceptions and review them periodically.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/active-directory-accounts"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-05"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "admin_never_expires": 0
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "admin_never_expires": 1
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "AD-007",
+      "version": "1.0.0",
+      "platform": "ad",
+      "category": "Identity",
+      "title": "Non-expiring account exceptions",
+      "severity": "low",
+      "description": "Identify enabled users with the non-expiring flag.",
+      "check": {
+        "fact": "never_expires",
+        "op": "eq",
+        "value": 0
+      },
+      "explanation": "The count may include managed exceptions. A pass here does not establish credential freshness.",
+      "impact": "Orphaned service identities may escape periodic access reviews.",
+      "recommendation": "Reconcile service owners and lifecycle policies. Prefer managed service accounts where supported.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/active-directory-accounts"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "never_expires": 0
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "never_expires": 1
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "AD-008",
+      "version": "1.0.0",
+      "platform": "ad",
+      "category": "Authentication",
+      "title": "Password history below local baseline",
+      "severity": "medium",
+      "description": "Compare remembered passwords with a local history value of ten.",
+      "check": {
+        "fact": "history_count",
+        "op": "gte",
+        "value": 10
+      },
+      "explanation": "The default policy can differ from an effective user policy. History alone does not determine password quality.",
+      "impact": "Reuse can extend exposure after a credential reset.",
+      "recommendation": "Evaluate the history setting alongside password screening and recovery controls. Check the effective policy after changes.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/enforce-password-history"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-03"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "history_count": 10
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "history_count": 9
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "AD-009",
+      "version": "1.0.0",
+      "platform": "ad",
+      "category": "Audit policy",
+      "title": "Account management auditing needs review",
+      "severity": "medium",
+      "description": "Check an operator attestation for account management success auditing.",
+      "check": {
+        "fact": "account_audit",
+        "op": "eq",
+        "value": true
+      },
+      "explanation": "The default collector cannot infer effective settings on all domain controllers. Supply true only after checking every in-scope controller.",
+      "impact": "Incomplete logging can make account changes hard to reconstruct.",
+      "recommendation": "Review resultant audit policy on each controller and verify that an approved test event reaches the log archive.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/audit-policy-recommendations"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-04"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "account_audit": true
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "account_audit": false
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "AD-010",
+      "version": "1.0.0",
+      "platform": "ad",
+      "category": "Identity",
+      "title": "Enabled accounts without a sign-in timestamp",
+      "severity": "info",
+      "description": "Review accounts missing a replicated sign-in date.",
+      "check": {
+        "fact": "no_timestamp",
+        "op": "eq",
+        "value": 0
+      },
+      "explanation": "Newly provisioned or narrowly used identities can legitimately have no timestamp. They are outside the 90-day calculation.",
+      "impact": "Incomplete lifecycle evidence makes stale-account reviews less reliable.",
+      "recommendation": "Reconcile recently created accounts with approved requests before interpreting the dormant account count.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/active-directory-accounts"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "no_timestamp": 0
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "no_timestamp": 1
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    }
+  ]
+}

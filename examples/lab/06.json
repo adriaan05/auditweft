@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "lab": true,
+  "scope": "harbor",
+  "captured_at": "2026-06-10T08:30:00Z",
+  "assets": [
+    {
+      "id": "harbor.example",
+      "platform": "ad",
+      "kind": "directory",
+      "os": "Active Directory",
+      "services": [
+        "Directory",
+        "Kerberos"
+      ],
+      "department": "IT",
+      "criticality": "essential",
+      "facts": {
+        "min_length": 14,
+        "lockout_threshold": 5,
+        "reversible_storage": false,
+        "history_count": 12,
+        "admin_members": 3,
+        "admin_never_expires": 0,
+        "inactive_90d": 7,
+        "no_timestamp": 2,
+        "never_expires": 3,
+        "account_audit": true
+      }
+    },
+    {
+      "id": "files-01",
+      "platform": "windows",
+      "kind": "server",
+      "os": "Windows Server 2022",
+      "ip": "192.0.2.10",
+      "department": "Operations",
+      "criticality": "essential",
+      "services": [
+        "SMB",
+        "Printing"
+      ],
+      "facts": {
+        "firewall_all": true,
+        "defender_realtime": true,
+        "hotfix_age_days": 28,
+        "guest_enabled": false,
+        "local_admins": 4,
+        "remote_registry": true,
+        "smb1_server": true,
+        "rdp_enabled": false,
+        "rdp_nla": true,
+        "uac": true,
+        "bitlocker": true,
+        "event_log_mib": 128
+      }
+    },
+    {
+      "id": "finance-ws",
+      "platform": "windows",
+      "kind": "workstation",
+      "os": "Windows 11",
+      "ip": "192.0.2.11",
+      "department": "Finance",
+      "criticality": "important",
+      "services": [
+        "Remote desktop"
+      ],
+      "facts": {
+        "firewall_all": true,
+        "defender_realtime": true,
+        "hotfix_age_days": 62,
+        "guest_enabled": false,
+        "local_admins": 5,
+        "remote_registry": false,
+        "smb1_server": false,
+        "rdp_enabled": true,
+        "rdp_nla": true,
+        "uac": true,
+        "bitlocker": true,
+        "event_log_mib": 128
+      }
+    },
+    {
+      "id": "support-ws",
+      "platform": "windows",
+      "kind": "workstation",
+      "os": "Windows 11",
+      "ip": "192.0.2.12",
+      "department": "Support",
+      "criticality": "standard",
+      "services": [
+        "Remote desktop"
+      ],
+      "facts": {
+        "firewall_all": true,
+        "defender_realtime": true,
+        "hotfix_age_days": 20,
+        "guest_enabled": false,
+        "local_admins": 6,
+        "remote_registry": false,
+        "smb1_server": false,
+        "rdp_enabled": true,
+        "rdp_nla": true,
+        "uac": true,
+        "bitlocker": true,
+        "event_log_mib": 32
+      }
+    },
+    {
+      "id": "edge-01",
+      "platform": "linux",
+      "kind": "server",
+      "os": "Ubuntu 24.04 LTS",
+      "ip": "198.51.100.20",
+      "services": [
+        "HTTPS"
+      ],
+      "department": "Operations",
+      "criticality": "essential",
+      "facts": {
+        "passwd_unsafe": false,
+        "sshd_configured": true,
+        "root_login_yes": false,
+        "other_uid_zero": 0,
+        "ufw_active": true,
+        "cups_active": false,
+        "apt_upgrades": 0,
+        "sudoers_unsafe": false,
+        "warn_days": 7,
+        "journald_active": true,
+        "journal_dir": true
+      }
+    },
+    {
+      "id": "ledger-db",
+      "platform": "linux",
+      "kind": "server",
+      "os": "Ubuntu 24.04 LTS",
+      "ip": "198.51.100.21",
+      "services": [
+        "PostgreSQL"
+      ],
+      "department": "Finance",
+      "criticality": "essential",
+      "facts": {
+        "passwd_unsafe": false,
+        "sshd_configured": true,
+        "root_login_yes": false,
+        "other_uid_zero": 0,
+        "ufw_active": true,
+        "cups_active": false,
+        "apt_upgrades": 3,
+        "sudoers_unsafe": false,
+        "warn_days": 7,
+        "journald_active": true,
+        "journal_dir": true,
+        "accept_redirects": false
+      }
+    },
+    {
+      "id": "build-02",
+      "platform": "linux",
+      "kind": "server",
+      "os": "Ubuntu 24.04 LTS",
+      "ip": "198.51.100.22",
+      "services": [
+        "CI"
+      ],
+      "department": "Engineering",
+      "criticality": "standard",
+      "facts": {
+        "passwd_unsafe": false,
+        "sshd_configured": true,
+        "root_login_yes": false,
+        "other_uid_zero": 0,
+        "ufw_active": true,
+        "cups_active": true,
+        "apt_upgrades": 7,
+        "sudoers_unsafe": false,
+        "warn_days": 7,
+        "journald_active": true,
+        "journal_dir": true,
+        "accept_redirects": true
+      }
+    },
+    {
+      "id": "archive-01",
+      "platform": "linux",
+      "kind": "server",
+      "os": "Ubuntu 24.04 LTS",
+      "ip": "198.51.100.23",
+      "services": [
+        "Backup"
+      ],
+      "department": "Operations",
+      "criticality": "standard",
+      "facts": {
+        "passwd_unsafe": false,
+        "sshd_configured": true,
+        "root_login_yes": false,
+        "other_uid_zero": 0,
+        "ufw_active": false,
+        "cups_active": false,
+        "apt_upgrades": 0,
+        "sudoers_unsafe": false,
+        "warn_days": 7,
+        "journald_active": true,
+        "journal_dir": true,
+        "accept_redirects": false
+      }
+    }
+  ]
+}

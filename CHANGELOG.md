@@ -1,0 +1,10 @@
+# Changelog
+
+## Unreleased · 0.1.0 development line
+
+* Added strict v1 snapshot import, aggregate collectors, 31 declarative controls, frozen rule definitions and coverage-aware comparisons.
+* Added the Harbor lab, local role keys, audit history, inventory registration, remediation revisions and technical and executive exports.
+* Added English and Spanish onboarding, an extension guide, deterministic tests and CI definitions.
+* During internal review, fixed Windows database cleanup in browser tests, distinguished unknown observations, constrained request sizes and IDs, separated registration from measured inventory and improved mobile rows.
+
+No tagged or published release. Review [validation limits](DEVELOPMENT_STATUS.md) before relying on this build.

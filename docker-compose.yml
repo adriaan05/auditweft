@@ -1,0 +1,16 @@
+services:
+  auditweft:
+    build: .
+    ports:
+      - "127.0.0.1:8282:8282"
+    volumes:
+      - review:/state
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    pids_limit: 96
+    mem_limit: 768m
+volumes:
+  review:

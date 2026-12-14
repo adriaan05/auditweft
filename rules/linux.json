@@ -1,0 +1,456 @@
+{
+  "rules": [
+    {
+      "id": "LIN-001",
+      "version": "1.0.0",
+      "platform": "linux",
+      "category": "Permissions",
+      "title": "Account database writable outside root",
+      "severity": "high",
+      "description": "Check ownership and group or other write bits on /etc/passwd.",
+      "check": {
+        "fact": "passwd_unsafe",
+        "op": "eq",
+        "value": false
+      },
+      "explanation": "File metadata cannot establish all effective access. ACLs, mount properties and namespaces may affect interpretation.",
+      "impact": "Unintended account database edits can affect identity integrity.",
+      "recommendation": "Compare file metadata to the distribution package baseline. Review ACLs and approved configuration management.",
+      "references": [
+        "https://man7.org/linux/man-pages/man5/passwd.5.html"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-05"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "passwd_unsafe": false
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "passwd_unsafe": true
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "LIN-002",
+      "version": "1.0.0",
+      "platform": "linux",
+      "category": "Remote access",
+      "title": "SSH allows unrestricted root authentication",
+      "severity": "high",
+      "description": "Check for an explicit PermitRootLogin yes on a simple SSH configuration.",
+      "check": {
+        "fact": "root_login_yes",
+        "op": "eq",
+        "value": false
+      },
+      "when": {
+        "fact": "sshd_configured",
+        "op": "eq",
+        "value": true
+      },
+      "explanation": "This check does not evaluate per-connection context or daemon command-line overrides. Other authentication restrictions may apply.",
+      "impact": "Direct root access can reduce accountability.",
+      "recommendation": "Verify the effective policy locally. Test an individual administrative login and a recovery path before limiting direct root access.",
+      "references": [
+        "https://man.openbsd.org/sshd_config"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-05"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "sshd_configured": true,
+            "root_login_yes": false
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "sshd_configured": true,
+            "root_login_yes": true
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {
+            "sshd_configured": true
+          },
+          "expected": "unknown"
+        },
+        {
+          "facts": {
+            "sshd_configured": false
+          },
+          "expected": "na"
+        },
+        {
+          "facts": {
+            "root_login_yes": false
+          },
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "LIN-003",
+      "version": "1.0.0",
+      "platform": "linux",
+      "category": "Privileges",
+      "title": "Additional UID zero account entries",
+      "severity": "high",
+      "description": "Count local UID zero entries with a name other than root.",
+      "check": {
+        "fact": "other_uid_zero",
+        "op": "eq",
+        "value": 0
+      },
+      "explanation": "Only local passwd entries are counted. Remote identity providers are outside this check.",
+      "impact": "Multiple root-equivalent identities complicate access attribution.",
+      "recommendation": "Review these local accounts with system owners and document the need for any exceptional UID mapping.",
+      "references": [
+        "https://man7.org/linux/man-pages/man5/passwd.5.html"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-05"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "other_uid_zero": 0
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "other_uid_zero": 1
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "LIN-004",
+      "version": "1.0.0",
+      "platform": "linux",
+      "category": "Network",
+      "title": "UFW reports inactive",
+      "severity": "medium",
+      "description": "Inspect UFW status when the management utility is present.",
+      "check": {
+        "fact": "ufw_active",
+        "op": "eq",
+        "value": true
+      },
+      "explanation": "An inactive frontend is not evidence that packet filtering is absent. Other host and network layers may apply.",
+      "impact": "An unreviewed host may have fewer traffic restrictions than intended.",
+      "recommendation": "Identify the authoritative firewall manager and validate its policy with the network team.",
+      "references": [
+        "https://documentation.ubuntu.com/server/how-to/security/firewalls/"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "ufw_active": true
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "ufw_active": false
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "LIN-005",
+      "version": "1.0.0",
+      "platform": "linux",
+      "category": "Services",
+      "title": "Printing service active",
+      "severity": "low",
+      "description": "Flag an active CUPS service against a minimal host profile.",
+      "check": {
+        "fact": "cups_active",
+        "op": "eq",
+        "value": false
+      },
+      "explanation": "Printing is expected on many workstations. This observation is a service review prompt.",
+      "impact": "Unnecessary running software increases patch workload.",
+      "recommendation": "Confirm a printing requirement and review access policy. Retire unused printing services through normal change control.",
+      "references": [
+        "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "cups_active": false
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "cups_active": true
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "LIN-006",
+      "version": "1.0.0",
+      "platform": "linux",
+      "category": "Maintenance",
+      "title": "Package upgrades available in local APT cache",
+      "severity": "medium",
+      "description": "Count upgradable packages in the current package cache.",
+      "check": {
+        "fact": "apt_upgrades",
+        "op": "eq",
+        "value": 0
+      },
+      "explanation": "Cache staleness and phased rollouts affect results. This is not a count of security advisories.",
+      "impact": "Delayed maintenance may leave important updates outstanding.",
+      "recommendation": "Review repository freshness and security priorities with the package owner. Schedule approved updates and collect again.",
+      "references": [
+        "https://documentation.ubuntu.com/server/how-to/software/automatic-updates/"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-02"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "apt_upgrades": 0
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "apt_upgrades": 1
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "LIN-007",
+      "version": "1.0.0",
+      "platform": "linux",
+      "category": "Privileges",
+      "title": "Sudo policy ownership or mode needs review",
+      "severity": "high",
+      "description": "Check /etc/sudoers for non-root ownership or group or other write access.",
+      "check": {
+        "fact": "sudoers_unsafe",
+        "op": "eq",
+        "value": false
+      },
+      "explanation": "Included policy files and the permissions granted by individual rules are outside this metadata check.",
+      "impact": "Unexpected write access can undermine local privilege policy.",
+      "recommendation": "Review ownership, mode and included files with the administrator. Use the supported policy validator during maintenance.",
+      "references": [
+        "https://manpages.debian.org/stable/sudo/sudoers.5.en.html"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-05"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "sudoers_unsafe": false
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "sudoers_unsafe": true
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "LIN-008",
+      "version": "1.0.0",
+      "platform": "linux",
+      "category": "Authentication",
+      "title": "Password aging warning under seven days",
+      "severity": "low",
+      "description": "Read the PASS_WARN_AGE default for new accounts.",
+      "check": {
+        "fact": "warn_days",
+        "op": "gte",
+        "value": 7
+      },
+      "explanation": "This default does not establish a policy for existing accounts. Relevance depends on the local credential lifecycle.",
+      "impact": "Users may have little time to prepare for scheduled expiration.",
+      "recommendation": "Check the identity provider and actual expiry policy before choosing an appropriate warning period.",
+      "references": [
+        "https://man7.org/linux/man-pages/man5/login.defs.5.html"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.AA-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "warn_days": 7
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "warn_days": 6
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "LIN-009",
+      "version": "1.0.0",
+      "platform": "linux",
+      "category": "Logging",
+      "title": "No persistent journal directory observed",
+      "severity": "medium",
+      "description": "Look for /var/log/journal when systemd-journald is active.",
+      "check": {
+        "fact": "journal_dir",
+        "op": "eq",
+        "value": true
+      },
+      "when": {
+        "fact": "journald_active",
+        "op": "eq",
+        "value": true
+      },
+      "explanation": "Directory presence is only a proxy. Volatile storage or remote logging may be intentional.",
+      "impact": "Without forwarding, local reboot history may be unavailable.",
+      "recommendation": "Verify retention across a maintenance reboot and check central forwarding before changing journal storage.",
+      "references": [
+        "https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-04"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "journald_active": true,
+            "journal_dir": true
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "journald_active": true,
+            "journal_dir": false
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {
+            "journald_active": true
+          },
+          "expected": "unknown"
+        },
+        {
+          "facts": {
+            "journald_active": false
+          },
+          "expected": "na"
+        },
+        {
+          "facts": {
+            "journal_dir": true
+          },
+          "expected": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "LIN-010",
+      "version": "1.0.0",
+      "platform": "linux",
+      "category": "Kernel",
+      "title": "IPv4 redirect acceptance enabled globally",
+      "severity": "low",
+      "description": "Review the all-interface accept_redirects setting.",
+      "check": {
+        "fact": "accept_redirects",
+        "op": "eq",
+        "value": false
+      },
+      "explanation": "Per-interface values and forwarding mode determine effective behavior. This is a configuration review only.",
+      "impact": "Unexpected route changes can disrupt expected network paths.",
+      "recommendation": "Review host role and per-interface settings with the network owner. Document any routing requirement.",
+      "references": [
+        "https://docs.kernel.org/networking/ip-sysctl.html"
+      ],
+      "mappings": [
+        "NIST CSF 2.0 PR.PS-01"
+      ],
+      "tests": [
+        {
+          "facts": {
+            "accept_redirects": false
+          },
+          "expected": "pass"
+        },
+        {
+          "facts": {
+            "accept_redirects": true
+          },
+          "expected": "fail"
+        },
+        {
+          "facts": {},
+          "expected": "unknown"
+        }
+      ]
+    }
+  ]
+}

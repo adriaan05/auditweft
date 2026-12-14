@@ -1,0 +1,17 @@
+name: Workflow improvement
+description: Improve an operator or classroom task
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to decide?
+      description: Describe the role and current workflow using fictional names.
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: How would we verify the improvement?
+      description: Provide a lab exercise and identify any additional permissions or data.
+    validations:
+      required: true
