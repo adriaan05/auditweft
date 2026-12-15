@@ -98,7 +98,7 @@ wheels = [
 
 [[package]]
 name = "auditweft"
-version = "0.1.0.dev0"
+version = "0.1.0a1"
 source = { virtual = "." }
 dependencies = [
     { name = "fastapi" },

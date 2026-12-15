@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use Auditweft in research or teaching, cite the source revision you evaluated."
 title: Auditweft
 type: software
+version: "0.1.0-alpha.1"
 authors:
   - name: Auditweft contributors
 license: MIT

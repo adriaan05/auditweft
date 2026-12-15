@@ -1,8 +1,12 @@
 # Development log
 
-15 December 2026 · 0.1.0.dev0 · Private repository. No public release.
+15 December 2026 · 0.1.0-alpha.1 · Local candidate. No public release.
 
 ## Publication candidate
+
+### 15 December 2026 · First alpha candidate
+
+The maintainer's GitHub Actions screenshot shows Verify #9 succeeded on main for a39bc1f in 5 min 21 s. This run covers the bilingual UI and precedes the version changes. Python uses 0.1.0a1 and the UI and citation use 0.1.0-alpha.1. Verify the candidate commit separately before tagging. See the [release checklist](docs/release.md) for the outstanding review and distribution work.
 
 ### 15 December 2026 · Local interface review after 50c0d01
 
