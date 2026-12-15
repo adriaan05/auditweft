@@ -8,7 +8,7 @@
 
 [Español](README.es.md) · [Quick start](#quick-start) · [Try the lab](#try-the-lab) · [Write a rule](docs/rules.md) · [Verification record](DEVELOPMENT_STATUS.md)
 
-**Development build.** Start with synthetic data on a trusted workstation. Independent security review and collector validation in real environments are still pending.
+**Experimental alpha · 0.1.0-alpha.1.** For local evaluation with synthetic data on a trusted workstation only. Keep production data out of this build. Independent security review and collector validation in real environments are still pending. [Review the limitations](docs/review.md) before testing.
 
 ![Running dashboard showing eight fictional assets, eight audits and the visible Synthetic lab label](docs/images/overview.png)
 

@@ -1,8 +1,8 @@
 # Responsible disclosure
 
-No public release or hosted reporting channel has been established. Only the current development tree is under review. Before publication the owner must enable and test private reporting and provide a monitored fallback. This is a release gate.
+This experimental source preview has no supported production release. The owner must enable and test private reporting and provide a monitored fallback before distributing a tagged build. Private reporting has not yet been verified.
 
-Once enabled, use the repository Security tab and [Report a vulnerability](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability). If it is unavailable, contact the owner through a separately verified private channel. Never place vulnerability details, evidence files, keys, logs or organization names in public issues. Without a verified private route, retain the details offline.
+When available, use the repository Security tab and [Report a vulnerability](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability). If it is unavailable, contact the owner through a separately verified private channel. Never place vulnerability details, evidence files, keys, logs or organization names in public issues. Without a verified private route, retain the details offline.
 
 Include the revision, operating system, affected boundary, realistic impact, minimum synthetic input and the result you expected. Test only your own isolated installation. Do not test unrelated targets. Coordinate publication with the maintainer. There is no promised response deadline or bounty.
 

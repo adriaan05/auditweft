@@ -8,7 +8,7 @@
 
 [English](README.md) · [Instalación](#instalación-rápida) · [Probar el laboratorio](#práctica-guiada) · [Crear una regla](docs/rules.md) · [Verificaciones](DEVELOPMENT_STATUS.md)
 
-**Versión de desarrollo.** Empieza con datos sintéticos en un equipo de confianza. Pulsa **ES** al entrar o en la barra superior para usar la interfaz en español. El navegador recuerda el idioma. Los textos técnicos de las reglas, algunos errores y los informes exportados siguen en inglés. Quedan pendientes la revisión de seguridad independiente y la validación de los colectores en entornos reales.
+**Alfa experimental · 0.1.0-alpha.1.** Solo para evaluación local con datos sintéticos en un equipo de confianza. Evita usar datos de producción. Pulsa **ES** al entrar o en la barra superior para usar la interfaz en español. El navegador recuerda el idioma. Los textos técnicos de las reglas, algunos errores y los informes exportados siguen en inglés. Quedan pendientes la revisión de seguridad independiente y la validación de los colectores en entornos reales. [Consulta las limitaciones](docs/review.md) antes de probarla.
 
 ![Panel real de Auditweft con ocho activos ficticios y ocho auditorías del laboratorio](docs/images/overview-es.png)
 

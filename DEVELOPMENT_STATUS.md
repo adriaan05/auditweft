@@ -1,8 +1,12 @@
 # Development log
 
-15 December 2026 · 0.1.0-alpha.1 · Local candidate. No public release.
+15 December 2026 · 0.1.0-alpha.1 · Experimental source preview. No tagged release.
 
 ## Publication candidate
+
+### 15 December 2026 · Experimental source preview
+
+The maintainer selected source sharing for synthetic evaluation. Verify #10 succeeded on 29996de in 5 min 15 s according to the GitHub Actions screenshot. The 105 archived files matched that commit. The disclosure route, field checks and independent review remain outstanding. Historical planning notes below predate this decision. See the [current review](docs/review.md).
 
 ### 15 December 2026 · First alpha candidate
 
@@ -73,6 +77,6 @@ Use [the installer](README.md#quick-start) in a private checkout and [the contri
 
 ## Next session
 
-1. Reproduce the baseline from the commands in CONTRIBUTING.md. Do not initialize a public remote, tag or application. The repository has no public identity or intake address.
+1. Reproduce the baseline from the commands in CONTRIBUTING.md. Keep private state outside Git. Verify the reporting channel before announcing a tagged release.
 2. Run the independent [release matrix](docs/release.md). Hosted checks leave backup, restore and deployment lifecycle tests outstanding. Confirm actual limited-permission AD and endpoint observations against operator reference values with separate authorization. No production systems were queried.
 3. Prioritize a verified private reporting channel, independent security review, backup restoration and schema versioning. Track outcomes in this file and [the roadmap](ROADMAP.md). Keep this deployment local and treat every export as sensitive.

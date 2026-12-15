@@ -2,7 +2,9 @@
 
 A green local test run is one input to the decision. Maintain an evidence record for each candidate and do not mark untested combinations as supported.
 
-## Repository owner actions before launch
+The experimental source preview is intended for local evaluation with synthetic data. The checks below apply to tagged distribution. Review privacy before sharing source and verify repository protections and reporting as soon as they become available.
+
+## Repository owner actions before tagged distribution
 
 * Confirm the project name, rights, license and all third-party notices. Publish a verified maintainer identity and tested private disclosure and conduct routes. Review every source file for personal information. Exclude state, customer records and private planning documents.
 * Enable private vulnerability reporting, dependency graph, Dependabot alerts and updates, secret scanning and push protection where available. Enable code scanning if supported. Check the first alerts before relying on automation.
