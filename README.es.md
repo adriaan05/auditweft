@@ -8,9 +8,9 @@
 
 [English](README.md) · [Instalación](#instalación-rápida) · [Probar el laboratorio](#práctica-guiada) · [Crear una regla](docs/rules.md) · [Verificaciones](DEVELOPMENT_STATUS.md)
 
-**Versión de desarrollo.** Empieza con datos sintéticos en un equipo de confianza. La interfaz y las reglas están en inglés. Quedan pendientes la revisión de seguridad independiente y la validación de los colectores en entornos reales.
+**Versión de desarrollo.** Empieza con datos sintéticos en un equipo de confianza. Pulsa **ES** al entrar o en la barra superior para usar la interfaz en español. El navegador recuerda el idioma. Los textos técnicos de las reglas, algunos errores y los informes exportados siguen en inglés. Quedan pendientes la revisión de seguridad independiente y la validación de los colectores en entornos reales.
 
-![Panel real de Auditweft con ocho activos ficticios y ocho auditorías del laboratorio](docs/images/overview.png)
+![Panel real de Auditweft con ocho activos ficticios y ocho auditorías del laboratorio](docs/images/overview-es.png)
 
 ## ¿Se corrigió el problema o faltan datos?
 
@@ -18,11 +18,11 @@ En el [laboratorio Harbor](#práctica-guiada), el control de bloqueo de cuentas 
 
 | Auditoría | Umbral | Resultado | Interpretación |
 | --- | ---: | --- | --- |
-| Junio | 5 | Pass | El umbral cumple la regla. |
-| Julio | 0 | Fail | El valor cero desactiva el bloqueo según esta política. |
-| Agosto | 5 | Pass | Una nueva medición confirma la corrección. |
+| Junio | 5 | Cumple | El umbral cumple la regla. |
+| Julio | 0 | Incumple | El valor cero desactiva el bloqueo según esta política. |
+| Agosto | 5 | Cumple | Una nueva medición confirma la corrección. |
 
-En agosto, `edge-01` carece del dato que necesita `LIN-010`. El resultado es **Unknown**. El motor evaluó **81 de 82** controles aplicables. La puntuación de **84/100** procede de los 280 puntos obtenidos sobre 334 posibles. Marcar una tarea como planificada no modifica la puntuación.
+En agosto, `edge-01` carece del dato que necesita `LIN-010`. El resultado es **Sin evaluar**. El motor evaluó **81 de 82** controles aplicables. La puntuación de **84/100** procede de los 280 puntos obtenidos sobre 334 posibles. Marcar una tarea como planificada no modifica la puntuación.
 
 ## Para quién sirve
 
@@ -50,11 +50,13 @@ Los datos se guardan en `.auditweft`. Antes de importar datos sensibles, configu
 
 ## Práctica guiada
 
-1. En una instalación vacía pulsa **Load synthetic lab**. Si ya hay datos, encontrarás la opción en **Import evidence**.
-2. En la auditoría de agosto abre WIN-007 en `files-01`. Examina la configuración de SMB y el alcance de la observación. Marca **Planned**. La puntuación se conserva.
-3. Abre **Compare** y contrasta agosto con julio. Comprueba el cambio del umbral de bloqueo. Al comparar julio con junio verás una regresión.
-4. En **Findings** selecciona **Unknown**. Comprueba qué dato de `edge-01` falta y por qué no cuenta como aprobado.
-5. Exporta un PDF ejecutivo y un JSON técnico. El primero omite identificadores de activos y valores observados, pero conserva el nombre del entorno.
+1. En una instalación vacía pulsa **Cargar laboratorio**. Si ya hay datos, encontrarás la opción en **Importar evidencia**.
+2. En la auditoría de agosto abre WIN-007 en `files-01`. Examina la configuración de SMB y el alcance de la observación. Marca **Planificado**. La puntuación se conserva.
+3. Abre **Comparar** y contrasta agosto con julio. Comprueba el cambio del umbral de bloqueo. Al comparar julio con junio verás una regresión.
+4. Pulsa **1 sin evaluar** en el resumen. Comprueba qué dato de `edge-01` falta y por qué no cuenta como aprobado.
+5. En **Inventario**, abre `files-01` y consulta julio en **Historial del activo**. Vuelve a agosto y abre **Informes**.
+6. Despliega las dos vistas previas. Exporta un PDF ejecutivo y un JSON técnico. El primero omite identificadores de activos y valores observados, pero conserva el nombre del entorno.
+7. Como administrador, abre **Actividad** y filtra por **Exportación**. Pulsa el número de auditoría para volver al resumen. El registro reúne los últimos 200 eventos de todos los espacios.
 
 ![Comparación en modo claro](docs/images/compare.png)
 

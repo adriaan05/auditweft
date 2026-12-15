@@ -2,6 +2,8 @@
 
 ## Unreleased · 0.1.0 development line
 
+* Added an English/Spanish switch, translated titles for the 31 bundled rules and a shortcut to missing observations.
+* Added per-asset results and history, searchable comparison links, report samples and a filterable administrator activity log with audit links.
 * Enabled numbered alpha tags in the manual draft workflow. Alpha drafts are marked as pre-releases.
 
 * Added strict v1 snapshot import, aggregate collectors, 31 declarative controls, frozen rule definitions and coverage-aware comparisons.

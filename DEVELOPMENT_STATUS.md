@@ -1,8 +1,22 @@
 # Development log
 
-14 December 2026 · 0.1.0.dev0 · Private repository. No public release.
+15 December 2026 · 0.1.0.dev0 · Private repository. No public release.
 
 ## Publication candidate
+
+### 15 December 2026 · Local interface review after 50c0d01
+
+The English and Spanish UI now links missing coverage to findings, opens individual inventory results and previous counts on demand, and links comparisons and administrator events to audits. Report samples distinguish asset-level results from grouped failures. Rule explanations, some errors and exports remain in the original language. No schema, role or network changes.
+
+Windows, Python 3.13.17, isolated SQLite and synthetic inputs. The local review passed 97 Python tests with 94.48% backend statement coverage, 99 policy cases, Ruff, mypy and Bandit. Chrome exercised both languages and themes, sampled axe checks, asset history, executive sample omissions and activity filtering. Spanish overview widths checked at 390, 768, 1024 and 1440 pixels. Recheck the final commit through Verify. No independent review, field collection, hosted release or visibility change occurred. See [remaining review gates](docs/review.md).
+
+### 15 December 2026 · Harbor report review on 50c0d01
+
+Generated all eight August lab reports through the viewer API against fresh temporary SQLite state. Both audiences reported score 84 across formats. The technical exports contained 83 results. The executive exports grouped 17 findings under 16 rules, omitted the eight fixture asset IDs and retained the scope. Checked control ID order against JSON in CSV, HTML and PDF. Rendered all 32 pages (3 executive, 29 technical), checked numbering, lab labels and outer margins, and visually sampled four pages. This review covers the synthetic fixture only. Contact setup is deferred. No release or visibility changes.
+
+### 15 December 2026 · Hosted verification through 50c0d01
+
+The maintainer's GitHub Actions screenshot shows successful Verify runs on main for #6 (ecaf4f9, Docker Python 3.14 merge), #7 (11a1ca3, review record) and #8 (50c0d01, alpha draft support). Verify #8 took 4m 36s. This confirms the verification workflow only. No hosted release draft was tested. Before publication, test a monitored private contact route and complete the authorized field checks in docs/review.md. Enable GitHub private vulnerability reporting when public and test it before distributing a release.
 
 ### 15 December 2026 · Alpha draft preparation after 11a1ca3
 

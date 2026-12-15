@@ -1,6 +1,15 @@
+import { useText } from "./i18n";
 import { useState, type ReactNode } from "react";
-import { Download, Plus, Search } from "lucide-react";
 import {
+  ClipboardCheck,
+  UserPlus,
+  Upload,
+  Download,
+  Plus,
+  Search,
+} from "lucide-react";
+import {
+  type Activity,
   type Asset,
   type Control,
   type Detail,
@@ -9,11 +18,9 @@ import {
   type Rule,
   filtered,
   levels,
-  label,
   states,
   platform,
   predicate,
-  date,
 } from "./model";
 import { AssetIcon, Empty, Results } from "./shared";
 
@@ -28,6 +35,8 @@ export function Select({
   options: readonly string[];
   change: (s: string) => void;
 }) {
+  const { label } = useText();
+
   return (
     <select
       value={value}
@@ -72,24 +81,28 @@ function Paged<T>({
   rows: T[];
   children: (items: T[]) => ReactNode;
 }) {
+  const { t } = useText();
+
   const [index, set] = useState(0);
   const page = Math.min(index, Math.max(0, Math.ceil(rows.length / 20) - 1));
   return (
     <>
       {children(rows.slice(page * 20, page * 20 + 20))}
       <footer>
-        <small>{rows.length} records</small>
+        <small>
+          {rows.length} {t("records")}
+        </small>
         {rows.length > 20 && (
           <div className="line">
             <button disabled={!page} onClick={() => set(page - 1)}>
-              Previous
+              {t("Previous")}
             </button>
             {page + 1} / {Math.ceil(rows.length / 20)}
             <button
               disabled={(page + 1) * 20 >= rows.length}
               onClick={() => set(page + 1)}
             >
-              Next
+              {t("Next")}
             </button>
           </div>
         )}
@@ -100,28 +113,32 @@ function Paged<T>({
 export function Findings({
   doc,
   level,
+  missing,
   open,
 }: {
   doc: Detail;
   level: string;
+  missing: boolean;
   open: (c: Control) => void;
 }) {
+  const { t } = useText();
+
   const [severity, setSeverity] = useState(level),
-    [result, setResult] = useState("fail"),
+    [result, setResult] = useState(missing ? "unknown" : "fail"),
     [state, setState] = useState(""),
     [query, setQuery] = useState(""),
     [sort, setSort] = useState("");
-  const items = filtered(doc, query, result, severity, state, sort);
+  const items = filtered(doc, query, result, severity, state, sort, t);
   return (
     <section className="card table">
       <header className="filters">
         <SearchBox
           value={query}
           change={setQuery}
-          hint="Control, asset, IP or team"
+          hint={t("Control, asset, IP or team")}
         />
         <Select
-          title="All results"
+          title={t("All results")}
           value={result}
           options={["fail", "pass", "unknown", "na"]}
           change={(s) => {
@@ -130,13 +147,13 @@ export function Findings({
           }}
         />
         <Select
-          title="All severities"
+          title={t("All severities")}
           value={severity}
           options={levels}
           change={setSeverity}
         />
         <Select
-          title="All statuses"
+          title={t("All statuses")}
           value={state}
           options={states}
           change={(s) => {
@@ -145,7 +162,7 @@ export function Findings({
           }}
         />
         <Select
-          title="Sort by risk"
+          title={t("Sort by risk")}
           value={sort}
           options={["asset", "rule"]}
           change={setSort}
@@ -161,7 +178,9 @@ export function Findings({
   );
 }
 export function Inventory({
-  assets,
+  doc,
+  open,
+  readAudit,
   registered,
   scope,
   lab,
@@ -171,7 +190,9 @@ export function Inventory({
   history,
   inspect,
 }: {
-  assets: Asset[];
+  doc?: Detail;
+  open: (c: Control) => void;
+  readAudit: (id: number) => Promise<Detail>;
   registered: (Asset & { scope: string })[];
   scope?: string;
   lab?: boolean;
@@ -181,8 +202,47 @@ export function Inventory({
   history: Audit[];
   inspect: (id: number) => void;
 }) {
+  const { t, label, date } = useText();
+
   const [query, set] = useState("");
+  const [selected, select] = useState("");
+  const assets = doc?.snapshot.assets ?? [];
+  const asset = assets.find((a) => a.id === selected);
   const profiles = registry ? registered : assets.map((a) => ({ ...a, scope }));
+  if (!registry && asset && doc) {
+    const controls = filtered(doc, "", "", "", "", "").filter(
+      (c) => c.asset === asset.id,
+    );
+    return (
+      <section className="card table">
+        <header>
+          <div>
+            <h2>{asset.id}</h2>
+            <small>
+              {asset.os} · {asset.department} · {asset.ip || asset.kind}
+            </small>
+          </div>
+          <button onClick={() => select("")}>{t("Back to inventory")}</button>
+        </header>
+        <div className="counts">
+          {["fail", "pass", "unknown", "na"].map((k) => (
+            <span key={k}>
+              {label(k)} <b>{controls.filter((c) => c.result === k).length}</b>
+            </span>
+          ))}
+        </div>
+        <AssetHistory
+          asset={asset}
+          history={history.slice(1)}
+          inspect={inspect}
+          readAudit={readAudit}
+        />
+        <Paged rows={controls}>
+          {(items) => <Results doc={doc} items={items} open={open} />}
+        </Paged>
+      </section>
+    );
+  }
   const rows = profiles.filter((a) =>
     [a.id, a.scope, a.department, a.os, a.ip, a.kind, ...a.services]
       .join(" ")
@@ -198,33 +258,38 @@ export function Inventory({
             change={set}
             hint={
               registry
-                ? "Search all registered assets"
-                : "Asset, department or service"
+                ? t("Search all registered assets")
+                : t("Asset, department or service")
             }
           />
           {scope && (
-            <button onClick={() => showRegistry(!registry)}>
-              {registry ? "Show selected audit" : "View local registry"}
+            <button
+              onClick={() => {
+                select("");
+                showRegistry(!registry);
+              }}
+            >
+              {registry ? t("Show selected audit") : t("View local registry")}
             </button>
           )}
           {add && (
             <button onClick={add}>
-              <Plus /> Register asset
+              <Plus /> {t("Register asset")}
             </button>
           )}
         </header>
-        <Paged rows={rows}>
+        <Paged key={query + registry} rows={rows}>
           {(slice) => (
             <div className="scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>Asset</th>
-                    <th>Platform</th>
-                    <th>Department</th>
-                    <th>Criticality</th>
-                    <th>Services</th>
-                    <th>Evidence</th>
+                    <th>{t("Asset")}</th>
+                    <th>{t("Platform")}</th>
+                    <th>{t("Department")}</th>
+                    <th>{t("Criticality")}</th>
+                    <th>{t("Services")}</th>
+                    <th>{t("Evidence")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -237,7 +302,16 @@ export function Inventory({
                       <td>
                         <span className="line">
                           <AssetIcon kind={a.kind} />
-                          {a.id}
+                          {registry ? (
+                            a.id
+                          ) : (
+                            <button
+                              className="link"
+                              onClick={() => select(a.id)}
+                            >
+                              {a.id}
+                            </button>
+                          )}
                         </span>
                         <small>
                           {a.scope} · {a.ip || a.kind}
@@ -253,9 +327,9 @@ export function Inventory({
                       <td>
                         {a.facts
                           ? lab
-                            ? "Lab audit"
-                            : "In audit"
-                          : "Registered profile"}
+                            ? t("Lab audit")
+                            : t("In audit")
+                          : t("Registered profile")}
                       </td>
                     </tr>
                   ))}
@@ -267,13 +341,13 @@ export function Inventory({
       </section>
       <section className="card table">
         <header>
-          <h2>Audit history</h2>
+          <h2>{t("Audit history")}</h2>
         </header>
         {history.map((a) => (
           <button className="row" key={a.id} onClick={() => inspect(a.id)}>
             #{a.id} · {date(a.captured_at, true)}
             <span>
-              {a.summary.assets} assets · {a.summary.score ?? "—"}/100
+              {a.summary.assets} {t("assets")} · {a.summary.score ?? "—"}/100
             </span>
           </button>
         ))}
@@ -282,31 +356,53 @@ export function Inventory({
   );
 }
 export function Compare({
+  doc,
+  open,
   earlier,
   base,
   choose,
   diff,
 }: {
+  doc: Detail;
+  open: (c: Control) => void;
   earlier: Audit[];
   base?: number;
   choose: (id: number) => void;
   diff?: Comparison;
 }) {
-  const [kind, set] = useState("");
+  const { t, label, date } = useText();
+
+  const [kind, set] = useState(""),
+    [query, search] = useState("");
   if (!earlier.length)
     return (
       <Empty>
-        Choose a later audit or import an earlier snapshot of the same
-        workspace.
+        {t(
+          "Choose a later audit or import an earlier snapshot of the same workspace.",
+        )}
       </Empty>
     );
-  const changes = diff?.changes.filter((c) => !kind || kind === c.type) ?? [];
+  const lookup = new Map(doc.results.map((c) => [c.asset + "/" + c.rule, c]));
+  const changes =
+    diff?.changes.filter(
+      (c) =>
+        (!kind || kind === c.type) &&
+        [
+          c.asset,
+          c.rule,
+          doc.book[c.rule]?.title,
+          t(doc.book[c.rule]?.title ?? ""),
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    ) ?? [];
   return (
     <>
       <section className="card table">
         <header className="filters">
           <label>
-            Compare with{" "}
+            {t("Compare with")}{" "}
             <select
               value={base}
               onChange={(e) => choose(Number(e.target.value))}
@@ -318,17 +414,19 @@ export function Compare({
               ))}
             </select>
           </label>
+          <SearchBox hint={t("Asset or rule")} value={query} change={search} />
           {diff && (
             <strong>
-              Score {diff.before.score ?? "—"} → {diff.after.score ?? "—"} ·
-              Evaluated {diff.before.evaluated} → {diff.after.evaluated}
+              {t("Score")} {diff.before.score ?? "—"} →{" "}
+              {diff.after.score ?? "—"} · {t("Evaluated")}{" "}
+              {diff.before.evaluated} → {diff.after.evaluated}
             </strong>
           )}
         </header>
         <div
           className="transitions"
           role="group"
-          aria-label="Filter transitions"
+          aria-label={t("Filter transitions")}
         >
           {[
             "new",
@@ -349,24 +447,37 @@ export function Compare({
             </button>
           ))}
         </div>
-        <Paged key={kind} rows={changes}>
+        {!changes.length && <Empty>{t("No matching transitions")}</Empty>}
+        <Paged key={JSON.stringify([base, kind, query])} rows={changes}>
           {(items) => (
             <div className="scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>Asset</th>
-                    <th>Rule</th>
-                    <th>Before</th>
-                    <th>After</th>
-                    <th>Change</th>
+                    <th>{t("Asset")}</th>
+                    <th>{t("Rule")}</th>
+                    <th>{t("Before")}</th>
+                    <th>{t("After")}</th>
+                    <th>{t("Change")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.map((c) => (
                     <tr key={c.asset + c.rule}>
                       <td>{c.asset}</td>
-                      <td>{c.rule}</td>
+                      <td>
+                        {lookup.has(c.asset + "/" + c.rule) ? (
+                          <button
+                            className="link rulelink"
+                            onClick={() =>
+                              open(lookup.get(c.asset + "/" + c.rule)!)
+                            }
+                          >
+                            {t(doc.book[c.rule].title)}
+                          </button>
+                        ) : null}
+                        <small>{c.rule}</small>
+                      </td>
                       <td>{label(c.before ?? "absent")}</td>
                       <td>{label(c.after ?? "absent")}</td>
                       <td>
@@ -384,18 +495,18 @@ export function Compare({
       </section>
       <section className="card table">
         <header>
-          <h2>Configuration changes</h2>
+          <h2>{t("Configuration changes")}</h2>
         </header>
-        <Paged rows={diff?.facts ?? []}>
+        <Paged key={base} rows={diff?.facts ?? []}>
           {(items) => (
             <div className="scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>Asset</th>
-                    <th>Field</th>
-                    <th>Before</th>
-                    <th>After</th>
+                    <th>{t("Asset")}</th>
+                    <th>{t("Field")}</th>
+                    <th>{t("Before")}</th>
+                    <th>{t("After")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -417,9 +528,11 @@ export function Compare({
   );
 }
 export function Rules({ doc, open }: { doc: Detail; open: (r: Rule) => void }) {
+  const { t, label } = useText();
+
   const [query, set] = useState("");
   const rows = Object.values(doc.book).filter((r) =>
-    [r.id, r.title, r.check.fact, platform[r.platform]]
+    [r.id, r.title, t(r.title), r.check.fact, platform[r.platform]]
       .join(" ")
       .toLowerCase()
       .includes(query.toLowerCase()),
@@ -427,26 +540,26 @@ export function Rules({ doc, open }: { doc: Detail; open: (r: Rule) => void }) {
   return (
     <section className="card table">
       <header>
-        <h2>Rules at import</h2>
-        <SearchBox value={query} change={set} hint="Search the rulebook" />
+        <h2>{t("Rules at import")}</h2>
+        <SearchBox value={query} change={set} hint={t("Search the rulebook")} />
       </header>
-      <Paged rows={rows}>
+      <Paged key={query} rows={rows}>
         {(items) => (
           <div className="scroll">
             <table>
               <thead>
                 <tr>
-                  <th>Rule</th>
-                  <th>Platform</th>
-                  <th>Expected</th>
-                  <th>Severity</th>
+                  <th>{t("Rule")}</th>
+                  <th>{t("Platform")}</th>
+                  <th>{t("Expected")}</th>
+                  <th>{t("Severity")}</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((r) => (
                   <tr key={r.id} className="click" onClick={() => open(r)}>
                     <td>
-                      <button className="plain">{r.title}</button>
+                      <button className="plain">{t(r.title)}</button>
                       <small>
                         {r.id} · v{r.version}
                       </small>
@@ -473,19 +586,40 @@ export function Reports({
   doc: Detail;
   save: (audience: string, format: string) => void;
 }) {
+  const { t } = useText();
+  const failures = filtered(doc, "", "fail", "", "", "");
   return (
     <>
       {["technical", "executive"].map((a) => (
         <section className="card" key={a}>
-          <h2>{label(a)} report</h2>
+          <h2>
+            {t(a === "technical" ? "Technical report" : "Executive report")}
+          </h2>
           <p>
             {a === "technical"
-              ? "All evaluated and unevaluated controls with asset IDs, observations and expected values. Handle as sensitive data."
-              : "Failures grouped by control, affected counts and next steps. Omits asset IDs and raw observations. The scope name remains visible."}
+              ? t(
+                  "All evaluated and unevaluated controls with asset IDs, observations and expected values. Handle as sensitive data.",
+                )
+              : t(
+                  "Failures grouped by control, affected counts and next steps. Omits asset IDs and raw observations. The scope name remains visible.",
+                )}
           </p>
+          <ReportSample
+            failures={failures}
+            doc={doc}
+            technical={a === "technical"}
+          />
           <div className="filters">
             {["pdf", "html", "csv", "json"].map((f) => (
-              <button key={f} onClick={() => save(a, f)}>
+              <button
+                key={f}
+                disabled={
+                  a === "technical" &&
+                  doc.results.length > 1500 &&
+                  ["pdf", "html"].includes(f)
+                }
+                onClick={() => save(a, f)}
+              >
                 <Download />
                 {f.toUpperCase()}
               </button>
@@ -494,8 +628,263 @@ export function Reports({
         </section>
       ))}
       <p>
-        Snapshot SHA-256 <code>{doc.digest}</code>
+        {t("Snapshot SHA-256")} <code>{doc.digest}</code>
       </p>
     </>
+  );
+}
+
+function ReportSample({
+  doc,
+  technical,
+  failures,
+}: {
+  failures: Control[];
+  doc: Detail;
+  technical: boolean;
+}) {
+  const { t, label } = useText();
+
+  const counts = new Map<string, number>();
+  if (!technical)
+    for (const c of failures) counts.set(c.rule, (counts.get(c.rule) ?? 0) + 1);
+  const sample = technical
+    ? [
+        ...failures.slice(0, 3),
+        ...doc.results.filter((c) => c.result !== "fail").slice(0, 3),
+      ].slice(0, 3)
+    : [];
+  return (
+    <>
+      {technical && doc.results.length > 1500 && (
+        <p>{t("For more than 1500 controls use CSV or JSON")}</p>
+      )}
+      <details className="preview">
+        <summary>
+          {t("Preview")} · {technical ? doc.results.length : counts.size}{" "}
+          {t(technical ? "results" : "affected rules")}
+        </summary>
+        {technical
+          ? sample.map((c) => (
+              <p key={c.asset + "/" + c.rule}>
+                <b>
+                  {c.asset} · {c.rule}
+                </b>{" "}
+                · {label(c.result)} · {t(doc.book[c.rule].title)}
+              </p>
+            ))
+          : Array.from(counts)
+              .slice(0, 3)
+              .map(([id, n]) => (
+                <p key={id}>
+                  <b>
+                    {id} · {t(doc.book[id].title)}
+                  </b>{" "}
+                  · {t("Affected assets")} {n}
+                </p>
+              ))}
+        <small>
+          {t("Up to three entries. Exports keep the original rule text.")}
+        </small>
+      </details>
+    </>
+  );
+}
+
+const icons = {
+  import: Upload,
+  register: UserPlus,
+  export: Download,
+  triage: ClipboardCheck,
+};
+export function ActivityLog({
+  events,
+  audits,
+  inspect,
+}: {
+  events: Activity[];
+  audits: Audit[];
+  inspect: (id: number) => void;
+}) {
+  const { t, label, date } = useText();
+
+  const [query, search] = useState(""),
+    [kind, setKind] = useState("");
+  const byId = new Map(audits.map((a) => [a.id, a]));
+  const rows = events
+    .map((event) => {
+      const [action, status] = event.action.split(".");
+      const [id, subject, extra] = event.target.split("/");
+      const audit = action === "register" ? undefined : byId.get(Number(id));
+      const title =
+        action === "import"
+          ? t("Snapshot imported")
+          : action === "register"
+            ? t("Asset registered")
+            : action === "export"
+              ? t("Report exported")
+              : action === "triage"
+                ? t("Remediation updated")
+                : event.action;
+      const detail =
+        action === "register"
+          ? id + " · " + subject
+          : action === "export"
+            ? label(subject) + " · " + extra.toUpperCase()
+            : action === "triage"
+              ? subject + " · " + extra + " · " + label(status)
+              : "";
+      const context = audit
+        ? [
+            audit.scope,
+            audit.lab ? t("Synthetic lab") : "",
+            date(audit.captured_at, true),
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        : "";
+      return { event, audit, action, title, detail, context };
+    })
+    .filter(
+      (r) =>
+        (!kind || r.action === kind) &&
+        [
+          r.title,
+          r.context,
+          r.detail,
+          r.event.target,
+          label(r.event.role),
+          r.audit && "#" + r.audit.id,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    );
+  return (
+    <section className="card table">
+      <header className="filters">
+        <SearchBox hint={t("Search activity")} value={query} change={search} />
+        <Select
+          title={t("All actions")}
+          value={kind}
+          options={Object.keys(icons)}
+          change={setKind}
+        />
+      </header>
+      {!rows.length && <Empty>{t("No matching events")}</Empty>}
+      <Paged rows={rows} key={JSON.stringify([kind, query])}>
+        {(items) =>
+          items.map(({ event, audit, action, title, detail, context }) => {
+            const Icon = icons[action as keyof typeof icons] ?? ClipboardCheck;
+            return (
+              <div key={event.id} className="row event">
+                <div className="line">
+                  <Icon />
+                  <div>
+                    <strong>{title}</strong>
+                    {audit && (
+                      <button
+                        className="link"
+                        onClick={() => inspect(audit.id)}
+                      >
+                        {t("Audit")} #{audit.id}
+                      </button>
+                    )}
+                    <small>
+                      {[detail, context].filter(Boolean).join(" · ")}
+                    </small>
+                  </div>
+                </div>
+                <small>
+                  {label(event.role)} ·{" "}
+                  <time dateTime={event.at}>
+                    {date(event.at, true)} · {event.at.slice(11, 19)} UTC
+                  </time>
+                </small>
+              </div>
+            );
+          })
+        }
+      </Paged>
+    </section>
+  );
+}
+
+function AssetHistory({
+  asset,
+  history,
+  inspect,
+  readAudit,
+}: {
+  asset: Asset;
+  history: Audit[];
+  inspect: (id: number) => void;
+  readAudit: (id: number) => Promise<Detail>;
+}) {
+  const { t, date, label } = useText();
+  const [busy, setBusy] = useState(false),
+    [previous, setPrevious] = useState<Detail>(),
+    [error, warn] = useState(false);
+  if (!history.length) return null;
+  async function select(id: number) {
+    setPrevious(undefined);
+    warn(false);
+    if (!id) return;
+    setBusy(true);
+    try {
+      setPrevious(await readAudit(id));
+    } catch {
+      warn(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const earlier = previous?.snapshot.assets.find((a) => a.id === asset.id);
+  return (
+    <details className="preview">
+      <summary>{t("Audit history for this asset")}</summary>
+      <select
+        aria-label={t("Inspect audit")}
+        disabled={busy}
+        defaultValue=""
+        onChange={(e) => void select(Number(e.target.value))}
+      >
+        <option value="">{t("Inspect audit")}</option>
+        {history.map((a) => (
+          <option key={a.id} value={a.id}>
+            #{a.id} · {date(a.captured_at, true)}
+          </option>
+        ))}
+      </select>
+      {busy && <p role="status">{t("Working…")}</p>}
+      {error && <p role="alert">{t("Request failed")}</p>}
+      {previous && (
+        <div aria-live="polite">
+          {!earlier ? (
+            <p>{t("Not present in this audit")}</p>
+          ) : earlier.platform !== asset.platform ? (
+            <p>{t("Other platform")}</p>
+          ) : (
+            <div className="counts">
+              {["fail", "pass", "unknown", "na"].map((k) => (
+                <span key={k}>
+                  {label(k)}{" "}
+                  <b>
+                    {
+                      previous.results.filter(
+                        (c) => c.asset === asset.id && c.result === k,
+                      ).length
+                    }
+                  </b>
+                </span>
+              ))}
+            </div>
+          )}
+          <button onClick={() => inspect(previous.id)}>
+            {t("Audit")} #{previous.id}
+          </button>
+        </div>
+      )}
+    </details>
   );
 }

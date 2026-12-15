@@ -1,3 +1,4 @@
+import { useText, Language } from "./i18n";
 import { useState, useEffect, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -22,7 +23,6 @@ import {
 } from "lucide-react";
 import {
   call,
-  date,
   findings,
   type Catalog,
   type Detail,
@@ -31,9 +31,16 @@ import {
   type Comparison,
   type Activity,
 } from "./model";
-import { Empty, Modal, Finding, RuleInfo } from "./shared";
+import { Modal, Finding, RuleInfo } from "./shared";
 import { Overview } from "./Overview";
-import { Findings, Inventory, Compare, Rules, Reports } from "./Views";
+import {
+  ActivityLog,
+  Findings,
+  Inventory,
+  Compare,
+  Rules,
+  Reports,
+} from "./Views";
 import "./style.css";
 
 const nav = {
@@ -54,6 +61,36 @@ const brand = (
   </div>
 );
 function App() {
+  const [language, setLanguage] = useState(
+    localStorage.getItem("language") === "es" ? "es" : "en",
+  );
+  useEffect(() => {
+    document.documentElement.lang = language;
+    localStorage.setItem("language", language);
+  }, [language]);
+  return (
+    <Language.Provider value={language}>
+      <Workspace
+        switchLanguage={() => setLanguage(language === "es" ? "en" : "es")}
+      />
+    </Language.Provider>
+  );
+}
+function Workspace({ switchLanguage }: { switchLanguage: () => void }) {
+  const { t, label, date } = useText();
+
+  const languageButton = (
+    <button
+      className="language"
+      type="button"
+      onClick={switchLanguage}
+      aria-label={t("Switch to Spanish")}
+    >
+      {t("ES")}
+    </button>
+  );
+  const [missing, setMissing] = useState(false);
+
   const [registry, showRegistry] = useState(false);
   const [token, login] = useState(""),
     [page, setPage] = useState<Page>("Overview"),
@@ -73,6 +110,7 @@ function App() {
     document.documentElement.dataset.theme = name;
     localStorage.setItem("theme", name);
   }, [light]);
+  const globalLog = page === "Activity";
   const admin = catalog?.role === "admin";
   const audit = catalog?.audits.find((a) => a.id === doc?.id);
   const history =
@@ -91,7 +129,7 @@ function App() {
     try {
       await action();
     } catch (e) {
-      warn(e instanceof Error ? e.message : "Request failed");
+      warn(e instanceof Error ? e.message : t("Request failed"));
     } finally {
       wait(false);
     }
@@ -123,7 +161,8 @@ function App() {
       setPage("Compare");
     });
   }
-  function go(p: Page, l = "") {
+  function go(p: Page, l = "", unknown = false) {
+    setMissing(unknown);
     toggle(false);
     showRegistry(false);
     severity(l);
@@ -216,10 +255,10 @@ function App() {
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     });
   }
-  const alert = error && <p role="alert">{error}</p>;
+  const alert = error && <p role="alert">{t(error)}</p>;
   const loading = busy && (
     <div className="loading" role="status">
-      Working…
+      {t("Working…")}
     </div>
   );
   if (!catalog)
@@ -227,11 +266,15 @@ function App() {
       <main className="login">
         {loading}
         <section className="card">
-          {brand}
-          <h1>Open local workspace</h1>
+          <div className="between">
+            {brand}
+            {languageButton}
+          </div>
+          <h1>{t("Open local workspace")}</h1>
           <p>
-            Enter the access key from your installation. It stays in memory
-            until you leave or refresh.
+            {t(
+              "Enter the access key from your installation. It stays in memory until you leave or refresh.",
+            )}
           </p>
           <form
             onSubmit={(e) => {
@@ -243,7 +286,7 @@ function App() {
             }}
           >
             <label>
-              Access key
+              {t("Access key")}
               <input
                 autoComplete="off"
                 type="password"
@@ -255,10 +298,10 @@ function App() {
             {alert}
             <button className="primary" disabled={busy}>
               <KeyRound />
-              Unlock workspace
+              {t("Unlock workspace")}
             </button>
           </form>
-          <small>Get your key from the project directory</small>
+          <small>{t("Get your key from the project directory")}</small>
           <code>uv run --no-sync python -m backend key</code>
         </section>
       </main>
@@ -277,20 +320,22 @@ function App() {
       {loading}
       <aside>
         {brand}
-        <nav aria-label="Workspace">
+        <nav aria-label={t("Workspace")}>
           {available.map((p) => {
             const Icon = nav[p];
             return (
               <div key={p}>
                 {(p === "Overview" || p === "Rules") && (
-                  <small>{p === "Overview" ? "Workspace" : "Resources"}</small>
+                  <small>
+                    {p === "Overview" ? t("Workspace") : t("Resources")}
+                  </small>
                 )}
                 <button
                   aria-current={page === p ? "page" : undefined}
                   onClick={() => go(p)}
                 >
                   <Icon />
-                  {p}
+                  {t(p)}
                   {p === "Findings" && doc && <b>{findings(doc.summary)}</b>}
                 </button>
               </div>
@@ -300,19 +345,22 @@ function App() {
         <div className="local">
           <HardDrive />
           <div>
-            Local storage<small>{catalog.rules} rules installed</small>
+            {t("Local storage")}
+            <small>
+              {catalog.rules} {t("rules installed")}
+            </small>
           </div>
         </div>
         <div className="profile">
           <b>{admin ? "A" : "V"}</b>
           <div>
-            {admin ? "Administrator" : "Viewer"}
-            <small>Local session</small>
+            {admin ? t("Administrator") : t("Viewer")}
+            <small>{t("Local session")}</small>
           </div>
           <button
             className="bare"
             onClick={() => location.reload()}
-            aria-label="Sign out"
+            aria-label={t("Sign out")}
           >
             <LogOut />
           </button>
@@ -322,35 +370,39 @@ function App() {
         <div className="top">
           <button
             className="icon mobile"
-            aria-label="Toggle navigation"
+            aria-label={t("Toggle navigation")}
             aria-expanded={menu}
             onClick={() => toggle(!menu)}
           >
             <PanelLeft />
           </button>
           <div className="crumb">
-            Workspace <i>/</i>
+            {t("Workspace")} <i>/</i>
           </div>
-          <strong>{audit?.scope ?? "Local"}</strong>
-          {audit?.lab && (
+          <strong>
+            {globalLog ? t("All workspaces") : (audit?.scope ?? "Local")}
+          </strong>
+          {!globalLog && audit?.lab && (
             <span className="lab">
               <FlaskConical />
-              Synthetic lab
+              {t("Synthetic lab")}
             </span>
           )}
           <div className="tools">
-            {audit && (
+            {languageButton}
+            {!globalLog && audit && (
               <>
                 <CalendarDays />
                 <select
-                  aria-label="Select audit"
+                  aria-label={t("Select audit")}
                   value={audit.id}
                   onChange={(e) => pick(+e.target.value)}
                 >
                   {catalog.audits.map((a) => (
                     <option key={a.id} value={a.id}>
                       {date(a.captured_at, true)} · #{a.id}{" "}
-                      {a.id !== audit.id && (a.lab ? "Lab · " : "") + a.scope}
+                      {a.id !== audit.id &&
+                        (a.lab ? t("Lab") + " · " : "") + a.scope}
                     </option>
                   ))}
                 </select>
@@ -358,14 +410,14 @@ function App() {
             )}
             <button
               className="bare"
-              aria-label="Refresh workspace"
-              onClick={() => pick(doc?.id)}
+              aria-label={t("Refresh workspace")}
+              onClick={() => (globalLog ? go("Activity") : pick(doc?.id))}
             >
               <RefreshCw />
             </button>
             <button
               className="bare"
-              aria-label="Toggle theme"
+              aria-label={t("Toggle theme")}
               onClick={() => theme(!light)}
             >
               {light ? <Moon /> : <Sun />}
@@ -378,54 +430,50 @@ function App() {
             <div>
               <h1>
                 {page === "Overview"
-                  ? "Security overview"
+                  ? t("Security overview")
                   : page === "Compare"
-                    ? "Compare audits"
-                    : page}
+                    ? t("Compare audits")
+                    : t(page)}
               </h1>
-              {audit && (
-                <p>
-                  Audit #{audit.id} <i>·</i> {date(audit.captured_at, true)} at{" "}
-                  {audit.captured_at.slice(11, 16)} UTC
-                </p>
+              {page === "Activity" ? (
+                <p>{t("Latest 200 events")}</p>
+              ) : (
+                audit && (
+                  <p>
+                    {t("Audit")} #{audit.id} <i>·</i>{" "}
+                    {date(audit.captured_at, true)} {t("at")}{" "}
+                    {audit.captured_at.slice(11, 16)} UTC
+                  </p>
+                )
               )}
             </div>
             <div className="line">
-              {doc && page !== "Reports" && (
+              {doc && page !== "Activity" && page !== "Reports" && (
                 <button onClick={() => go("Reports")}>
                   <FileText />
-                  Reports
+                  {t("Reports")}
                 </button>
               )}
               {admin && (
                 <button className="primary" onClick={() => modal("import")}>
                   <Upload />
-                  Import evidence
+                  {t("Import evidence")}
                 </button>
               )}
             </div>
           </div>
           {page === "Activity" && (
-            <section className="card table">
-              <header>
-                <h2>Latest 200 actions</h2>
-              </header>
-              {!events.length && <Empty>No actions yet.</Empty>}
-              {events.map((x) => (
-                <div className="row" key={x.id}>
-                  <span>
-                    {x.action} · {x.target}
-                  </span>
-                  <small>
-                    {x.role} · {new Date(x.at).toUTCString()}
-                  </small>
-                </div>
-              ))}
-            </section>
+            <ActivityLog
+              events={events}
+              audits={catalog.audits}
+              inspect={pick}
+            />
           )}
           {page === "Inventory" && (
             <Inventory
-              assets={doc?.snapshot.assets ?? []}
+              readAudit={(id) => call<Detail>(token, "audits/" + id)}
+              doc={doc}
+              open={modal}
               registered={registered}
               registry={registry || !doc}
               showRegistry={showRegistry}
@@ -439,16 +487,18 @@ function App() {
           {!doc && page === "Overview" && (
             <section className="card welcome">
               <FlaskConical size={36} />
-              <h2>Start your first review</h2>
+              <h2>{t("Start your first review")}</h2>
               <p>
                 {admin
-                  ? "Import an authorized snapshot or explore a separate workspace with synthetic evidence."
-                  : "Ask an administrator to import evidence."}
+                  ? t(
+                      "Import an authorized snapshot or explore a separate workspace with synthetic evidence.",
+                    )
+                  : t("Ask an administrator to import evidence.")}
               </p>
               {admin && (
                 <button onClick={() => submit("lab")}>
                   <FlaskConical />
-                  Load synthetic lab
+                  {t("Load synthetic lab")}
                 </button>
               )}
             </section>
@@ -459,15 +509,23 @@ function App() {
               history={history}
               select={pick}
               open={modal}
-              show={(l) => go("Findings", l)}
+              show={(l, unknown) => go("Findings", l, unknown)}
             />
           )}
           {doc && page === "Findings" && (
-            <Findings key={level} doc={doc} level={level} open={modal} />
+            <Findings
+              key={level + missing}
+              missing={missing}
+              doc={doc}
+              level={level}
+              open={modal}
+            />
           )}
           {doc && page === "Rules" && <Rules doc={doc} open={modal} />}
           {doc && page === "Compare" && (
             <Compare
+              doc={doc}
+              open={modal}
               earlier={history.slice(1)}
               base={base}
               choose={compare}
@@ -482,24 +540,25 @@ function App() {
           close={close}
           title={
             popup === "import"
-              ? "Import evidence"
+              ? t("Import evidence")
               : popup === "register"
-                ? "Register asset"
+                ? t("Register asset")
                 : "rule" in popup
-                  ? "Control details"
-                  : "Rule definition"
+                  ? t("Control details")
+                  : t("Rule definition")
           }
         >
           {alert}
           {popup === "import" ? (
             <>
               <p>
-                Use an authorized UTF-8 snapshot. Only aggregate observations
-                are accepted. Omit secrets and personal data.
+                {t(
+                  "Use an authorized UTF-8 snapshot. Only aggregate observations are accepted. Omit secrets and personal data.",
+                )}
               </p>
               <form onSubmit={(e) => submit("import", e)}>
                 <label>
-                  JSON file · up to 1 MiB
+                  {t("JSON file · up to 1 MiB")}
                   <input
                     name="file"
                     type="file"
@@ -509,20 +568,20 @@ function App() {
                 </label>
                 <button className="primary" disabled={busy}>
                   <Upload />
-                  Evaluate snapshot
+                  {t("Evaluate snapshot")}
                 </button>
               </form>
               {!catalog.audits.some((a) => a.scope === "harbor" && a.lab) && (
                 <button onClick={() => submit("lab")}>
                   <FlaskConical />
-                  Load synthetic lab
+                  {t("Load synthetic lab")}
                 </button>
               )}
             </>
           ) : popup === "register" ? (
             <form onSubmit={(e) => submit("register", e)}>
               <label>
-                Scope
+                {t("Scope")}
                 <input
                   name="scope"
                   required
@@ -530,51 +589,51 @@ function App() {
                 />
               </label>
               <label>
-                Asset ID
+                {t("Asset ID")}
                 <input name="id" required placeholder="web-01" />
               </label>
               <label>
-                Kind
+                {t("Kind")}
                 <select name="kind">
-                  <option>server</option>
-                  <option>workstation</option>
-                  <option>directory</option>
+                  <option value="server">{label("server")}</option>
+                  <option value="workstation">{label("workstation")}</option>
+                  <option value="directory">{label("directory")}</option>
                 </select>
               </label>
               <label>
-                Platform (directory implies AD)
+                {t("Platform (directory implies AD)")}
                 <select name="platform">
                   <option>linux</option>
                   <option>windows</option>
                 </select>
               </label>
               <label>
-                Operating system
+                {t("Operating system")}
                 <input name="os" required />
               </label>
               <label>
-                IP address
+                {t("IP address")}
                 <input name="ip" />
               </label>
               <label>
-                Department
+                {t("Department")}
                 <input name="department" required />
               </label>
               <label>
-                Criticality
+                {t("Criticality")}
                 <select name="criticality">
-                  <option>standard</option>
-                  <option>important</option>
-                  <option>essential</option>
+                  <option value="standard">{label("standard")}</option>
+                  <option value="important">{label("important")}</option>
+                  <option value="essential">{label("essential")}</option>
                 </select>
               </label>
               <label>
-                Services, comma separated
+                {t("Services, comma separated")}
                 <input name="services" />
               </label>
               <button className="primary" disabled={busy}>
                 <Check />
-                Register asset
+                {t("Register asset")}
               </button>
             </form>
           ) : "rule" in popup ? (

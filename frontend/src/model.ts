@@ -104,8 +104,8 @@ export const platform = {
   windows: "Windows",
   linux: "Linux",
 };
-export const date = (s: string, full = false) =>
-  new Date(s).toLocaleDateString("en-GB", {
+export const date = (s: string, full = false, locale = "en-GB") =>
+  new Date(s).toLocaleDateString(locale, {
     day: "2-digit",
     month: "short",
     year: full ? "numeric" : undefined,
@@ -125,6 +125,7 @@ export function filtered(
   severity: string,
   state: string,
   sort: string,
+  translate: (key: string) => string = (key) => key,
 ) {
   const assets = new Map(doc.snapshot.assets.map((a) => [a.id, a]));
   return doc.results
@@ -136,6 +137,8 @@ export function filtered(
         r.id,
         r.title,
         r.category,
+        translate(r.title),
+        translate(r.category),
         r.check.fact,
         a.department,
         platform[a.platform],

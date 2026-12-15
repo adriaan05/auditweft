@@ -1,3 +1,4 @@
+import { useText } from "./i18n";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -9,10 +10,8 @@ import {
   ArrowRight,
 } from "lucide-react";
 import {
-  date,
   filtered,
   findings,
-  label,
   levels,
   type Audit,
   type Control,
@@ -28,6 +27,8 @@ function Trend({
   history: Audit[];
   select: (id: number) => void;
 }) {
+  const { t, date } = useText();
+
   const series = history.slice(0, 12).reverse();
   const [hover, setHover] = useState<number>();
   const current = series.find((a) => a.id === hover) || series.at(-1)!;
@@ -37,13 +38,13 @@ function Trend({
   return (
     <section className="card trend">
       <div className="between">
-        <h2>Score history</h2>
+        <h2>{t("Score history")}</h2>
         <small>
-          {series.length} audit{series.length !== 1 && "s"}
+          {series.length} {t(series.length === 1 ? "audit" : "audits")}
         </small>
       </div>
       {series.length < 2 ? (
-        <Empty>Import a second snapshot to track changes.</Empty>
+        <Empty>{t("Import a second snapshot to track changes.")}</Empty>
       ) : (
         <>
           <div className="line">
@@ -52,7 +53,7 @@ function Trend({
           </div>
           <svg
             role="group"
-            aria-label="Score history. Select an audit to inspect it."
+            aria-label={t("Score history. Select an audit to inspect it.")}
             viewBox="0 0 364 150"
           >
             <defs>
@@ -111,8 +112,10 @@ function Trend({
                 tabIndex={0}
                 aria-label={
                   date(a.captured_at, true) +
-                  " score " +
-                  (a.summary.score ?? "unknown")
+                  " " +
+                  t("score") +
+                  " " +
+                  (a.summary.score ?? t("unknown"))
                 }
                 onMouseEnter={() => setHover(a.id)}
                 onMouseLeave={() => setHover(undefined)}
@@ -166,8 +169,10 @@ export function Overview({
   history: Audit[];
   select: (id: number) => void;
   open: (c: Control) => void;
-  show: (severity: string) => void;
+  show: (severity: string, unknown?: boolean) => void;
 }) {
+  const { t, label } = useText();
+
   const [explain, setExplain] = useState(false);
   const s = doc.summary,
     prev = history[1]?.summary.score,
@@ -180,11 +185,11 @@ export function Overview({
       <div className="stats">
         <section className="card score">
           <div className="between">
-            <h2>Security score</h2>
+            <h2>{t("Security score")}</h2>
             <button
               className="bare"
               onClick={() => setExplain(true)}
-              aria-label="Explain score"
+              aria-label={t("Explain score")}
             >
               <Info />
             </button>
@@ -211,7 +216,7 @@ export function Overview({
             </svg>
             <div>
               <b>{s.score ?? "—"}</b>
-              <small>out of 100</small>
+              <small>{t("out of 100")}</small>
             </div>
           </div>
           {delta !== null ? (
@@ -225,17 +230,19 @@ export function Overview({
                 {delta > 0 ? "+" : ""}
                 {delta} pts
               </span>{" "}
-              vs previous
+              {t("vs previous")}
             </div>
           ) : (
-            <small>Baseline audit</small>
+            <small>{t("Baseline audit")}</small>
           )}
         </section>
         <Trend history={history} select={select} />
         <section className="card distribution">
           <div className="between">
-            <h2>Risk distribution</h2>
-            <small>{total} findings</small>
+            <h2>{t("Risk distribution")}</h2>
+            <small>
+              {total} {t("findings")}
+            </small>
           </div>
           <svg
             aria-hidden="true"
@@ -271,57 +278,67 @@ export function Overview({
       <div className="strip card">
         <div>
           <Layers />
-          <strong>{s.assets}</strong>Assets audited
+          <strong>{s.assets}</strong>
+          {t("Assets audited")}
         </div>
         <div>
           <ScanLine />
           <strong>
             {s.evaluated}/{s.applicable}
           </strong>
-          Controls evaluated
+          {t("Controls evaluated")}
+          {s.applicable > s.evaluated && (
+            <button className="link" onClick={() => show("", true)}>
+              {s.applicable - s.evaluated} {t("unknown")}
+            </button>
+          )}
         </div>
         <div>
           <CheckCheck />
           <strong>
             {progress}/{total}
           </strong>
-          Findings triaged
+          {t("Findings triaged")}
         </div>
       </div>
       <section className="card table">
         <header>
-          <h2>Priority findings</h2>
+          <h2>{t("Priority findings")}</h2>
           <button className="link" onClick={() => show("")}>
-            View all <ArrowRight />
+            {t("View all")} <ArrowRight />
           </button>
         </header>
         {items.length ? (
           <Results doc={doc} items={items.slice(0, 6)} open={open} />
         ) : (
           <Empty>
-            No observed failures. Review coverage before drawing conclusions.
+            {t(
+              "No observed failures. Review coverage before drawing conclusions.",
+            )}
           </Empty>
         )}
       </section>
       {explain && (
-        <Modal title="How the score works" close={() => setExplain(false)}>
+        <Modal title={t("How the score works")} close={() => setExplain(false)}>
           <h3>
-            {s.passed_weight} / {s.possible_weight} weighted points
+            {s.passed_weight} / {s.possible_weight} {t("weighted points")}
           </h3>
           <p>
-            Divide passed weight by evaluated weight and round to the nearest
-            percent. Critical weighs 10, high 6, medium 3 and low 1.
-            Informational findings have no weight.
+            {t(
+              "Divide passed weight by evaluated weight and round to the nearest percent. Critical weighs 10, high 6, medium 3 and low 1. Informational findings have no weight.",
+            )}
           </p>
           <p>
-            {s.applicable - s.evaluated} unknown and{" "}
-            {doc.results.length - s.applicable} inapplicable controls were
-            excluded. No weighted observations means no score. Compare coverage
-            and rule versions before interpreting a change.
+            {s.applicable - s.evaluated} {t("unknown and")}{" "}
+            {doc.results.length - s.applicable}{" "}
+            {t(
+              "inapplicable controls were excluded. No weighted observations means no score. Compare coverage and rule versions before interpreting a change.",
+            )}
           </p>
           <p>
-            This measures agreement with the installed baseline. It cannot
-            certify security or confirm a compromise.
+            {t(
+              "This measures agreement with the installed baseline. It cannot certify security or confirm a compromise.",
+            )}
           </p>
         </Modal>
       )}

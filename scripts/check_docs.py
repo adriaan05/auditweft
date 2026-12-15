@@ -29,7 +29,7 @@ def main() -> None:
         for ref in re.findall(r"uses:\s+([^\s]+)", source):
             if not ref.startswith("./") and not re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", ref):
                 raise ValueError(f"Pin {ref} to a commit")
-    for image in ("overview", "finding", "compare", "mobile"):
+    for image in ("overview", "overview-es", "finding", "compare", "mobile"):
         if not (ROOT / "docs/images" / f"{image}.png").read_bytes().startswith(b"\x89PNG"):
             raise ValueError("Invalid screenshot")
     print(f"Checked {len(files)} Markdown files, YAML and screenshots")

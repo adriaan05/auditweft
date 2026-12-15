@@ -30,6 +30,16 @@ describe("local review table", () => {
     expect(filtered(doc, "retention", "unknown", "low", "", "")[0].rule).toBe(
       "A",
     ));
+  it("searches translated titles and preserves the original policy", () => {
+    const translate = (s: string) => (s === "Retention" ? "Retención" : s);
+    expect(
+      filtered(doc, "retención", "", "", "", "", translate).map((c) => c.rule),
+    ).toEqual(["A"]);
+    expect(
+      filtered(doc, "Retention", "", "", "", "", translate).map((c) => c.rule),
+    ).toEqual(["A"]);
+    expect(doc.book.A.title).toBe("Retention");
+  });
   it("filters by workflow status", () =>
     expect(filtered(doc, "", "fail", "", "planned", "")).toHaveLength(1));
   it("does not label absent evidence as inapplicable", () =>

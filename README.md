@@ -55,11 +55,15 @@ Data defaults to `.auditweft` in the working directory. Before importing sensiti
 
 ## Try the lab
 
+Use **ES** at sign-in or in the toolbar to switch to Spanish. The browser remembers the language. Rule descriptions, some errors and exports remain in English.
+
 1. Unlock an empty installation and select **Load synthetic lab**. If an audit already exists, use **Import evidence** to find that action.
 2. Open **WIN-007** on `files-01`. The last Harbor snapshot records SMB1 server support. Read the limitations, mark the item **Planned** and see that the score stays unchanged.
 3. In **Compare**, choose July as the earlier audit and August as the current one. The directory lockout threshold passes again. Inspect the raw configuration difference. Select July and compare with June to find a regression.
 4. In **Findings**, change the result filter to **Unknown**. `edge-01` lacks the global IPv4 redirect observation. Review this gap before interpreting the score.
-5. Export an executive PDF and a technical JSON. Compare exactly what each discloses. [See the detail view](docs/images/finding.png) and [mobile layout](docs/images/mobile.png).
+5. Select `files-01` in **Inventory**. Expand **Audit history for this asset** and select July to see its earlier results.
+6. In **Reports**, expand both previews. Export an executive PDF and a technical JSON. Compare exactly what each discloses. [See the detail view](docs/images/finding.png) and [mobile layout](docs/images/mobile.png).
+7. As an administrator, filter **Activity** by **Export**. Follow the audit number to return to its overview. The log covers the latest 200 events across all workspaces.
 
 ![Light theme comparison of two stored Harbor audits](docs/images/compare.png)
 

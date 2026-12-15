@@ -20,6 +20,6 @@
 1. Safer operations. Per-user identity, expiring sessions, retention controls, scoped export permissions, signed provenance and recovery tests. Require security review before moving beyond loopback.
 2. More precise evidence. Fine-grained AD policy coverage, aggregate nested-group semantics, Windows update compliance from an approved inventory and effective distro-specific SSH and firewall interpretation. Each requires a real permission matrix and unknown-state tests.
 3. Higher volume. Paginated catalog and evidence queries, streamed report generation, database indexes justified by benchmarks and triage carry-forward with explicit provenance. Keep the aggregate import contract backward compatible.
-4. International use. Localized UI, official terminology review and accessible translations of the default rulebook. Avoid reclassifying historical definitions because display language changed.
+4. International use. Review Spanish terminology, localize remaining validation errors and translate policy explanations and report templates. Avoid reclassifying historical definitions because display language changed.
 
 These are proposed tasks. No external issues, dates, contributors or adoption are asserted.

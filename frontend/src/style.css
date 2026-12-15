@@ -1023,3 +1023,95 @@ form select {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.language {
+  font-size: 12px;
+  color: var(--a);
+  padding: 8px;
+}
+.event .line > svg {
+  color: var(--a);
+  width: 20px;
+  height: 20px;
+}
+.event .link {
+  margin-inline-start: 10px;
+}
+.event small,
+.preview small {
+  display: block;
+  margin-top: 5px;
+}
+.event,
+.counts,
+.table header,
+.strip div,
+.title {
+  flex-wrap: wrap;
+}
+.event .line,
+.event .line > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.counts,
+.preview {
+  background: var(--bg);
+  padding: 14px 20px;
+}
+.counts {
+  display: flex;
+  gap: 18px;
+  color: var(--muted);
+}
+.counts b {
+  color: var(--ink);
+}
+.preview {
+  border-radius: 8px;
+  margin: 12px 0 16px;
+}
+.preview summary {
+  cursor: pointer;
+  color: var(--a);
+  font-weight: 550;
+}
+.rulelink,
+.plain {
+  white-space: normal;
+  text-align: left;
+  max-width: 360px;
+  line-height: 1.45;
+}
+.strip .link {
+  font-size: 12px;
+}
+.profile,
+.local {
+  white-space: normal;
+}
+.stats h2 {
+  white-space: normal;
+}
+@media (max-width: 540px) {
+  .tools select {
+    width: 0;
+  }
+  .title .line {
+    gap: 6px;
+  }
+  .title .line button {
+    font-size: 12px;
+  }
+  .transitions button {
+    overflow-wrap: anywhere;
+  }
+}
+
+.preview select {
+  margin-top: 12px;
+  max-width: 100%;
+}
+.preview .counts {
+  padding-inline: 0;
+}
